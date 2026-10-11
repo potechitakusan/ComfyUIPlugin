@@ -374,3 +374,31 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Private maintenance, test outputs, and historical unadopted source patches
+maintenance/
+docs/Pendig_0.5.0/
+# Local pending designs, including the historical spelling.
+**/[Pp][Ee][Nn][Dd][Ii][Nn][Gg]*/
+**/[Pp][Ee][Nn][Dd][Ii][Gg]*/
+# Machine-specific test settings and captured evidence belong in maintenance.
+*.local.*
+*.private.*
+.env
+.env.*
+.DS_Store
+__MACOSX/
+screenshots/
+test-runs/
+*.cpm
+*.zip
+*.clip
+/AGENTS.md
+
+# Generated macOS build products.
+/forMac/build/
+/forMac/dist/
+/tools/check-publication.py
+/src/build.ps1
+/src/MaintenanceSafety.h
+/.githooks/pre-commit
+/docs

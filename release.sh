@@ -4,13 +4,13 @@ set -eu
 # Usage: ./release.sh [vX.Y.Z] [destination]
 # Creates the self-contained macOS release folder. Run forMac/build.sh first.
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-SOURCE="$ROOT/forMac/dist/ComfyUIPlugin"
-VERSION=${1:-v0.5.0}
-DESTINATION=${2:-"$ROOT/../github/release/ComfyUIPlugin_${VERSION}_macOS"}
+SOURCE=${CPM_SOURCE_DIR:-"$ROOT/forMac/dist/ComfyUIPlugin"}
+VERSION=${1:-v0.6.0}
+DESTINATION=${2:-"$ROOT/releases/ComfyUIPlugin_${VERSION}_macOS"}
 
 case "$VERSION" in
     v[0-9]*.[0-9]*.[0-9]*) ;;
-    *) echo "Specify a version such as v0.5.0." >&2; exit 1 ;;
+    *) echo "Specify a version such as v0.6.0." >&2; exit 1 ;;
 esac
 
 if [ ! -d "$SOURCE" ]; then
@@ -27,12 +27,8 @@ for required in ComfyUIPlugin.cpm ComfyUINanoBananaPlugin.cpm ComfyUIPlugin.ini 
 done
 
 if [ -e "$DESTINATION" ]; then
-    printf 'Existing release folder will be replaced: %s\nContinue? [y/N]: ' "$DESTINATION"
-    IFS= read -r answer
-    case "$answer" in
-        y|Y|yes|YES) rm -rf "$DESTINATION" ;;
-        *) echo "Cancelled."; exit 1 ;;
-    esac
+    echo "Destination already exists; specify a new destination." >&2
+    exit 1
 fi
 
 PACKAGE_SOURCE="$DESTINATION/dist/ComfyUIPlugin"
@@ -40,6 +36,8 @@ mkdir -p "$PACKAGE_SOURCE/SubImage" "$DESTINATION/input" "$DESTINATION/examples"
 ditto "$SOURCE/ComfyUIPlugin.cpm" "$PACKAGE_SOURCE/ComfyUIPlugin.cpm"
 ditto "$SOURCE/ComfyUINanoBananaPlugin.cpm" "$PACKAGE_SOURCE/ComfyUINanoBananaPlugin.cpm"
 cp "$SOURCE/ComfyUIPlugin.ini" "$SOURCE/UserSetting.ini" "$PACKAGE_SOURCE/"
+cp "$ROOT/README.md" "$DESTINATION/README.md"
+cp "$ROOT/LICENSE.txt" "$DESTINATION/LICENSE.txt"
 cp "$ROOT/forMac/install.sh" "$DESTINATION/install.sh"
 chmod +x "$DESTINATION/install.sh"
 

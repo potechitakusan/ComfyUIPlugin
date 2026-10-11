@@ -69,24 +69,24 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IntDir>..\obj\</IntDir>
+    <IntDir>$(ProjectDir)..\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <OutDir>$(USERPROFILE)\AppData\Roaming\CELSYSUserData\CELSYS\CLIPStudioModule\PlugIn\PAINT\ComfyUIPlugin\</OutDir>
     <TargetExt>.cpm</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IntDir>..\obj\</IntDir>
+    <IntDir>$(ProjectDir)..\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <OutDir>$(USERPROFILE)\AppData\Roaming\CELSYSUserData\CELSYS\CLIPStudioModule\PlugIn\PAINT\ComfyUIPlugin\</OutDir>
     <TargetExt>.cpm</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <TargetExt>.cpm</TargetExt>
     <OutDir>$(USERPROFILE)\AppData\Roaming\CELSYSUserData\CELSYS\CLIPStudioModule\PlugIn\PAINT\ComfyUIPlugin\</OutDir>
-    <IntDir>..\obj\</IntDir>
+    <IntDir>$(ProjectDir)..\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <TargetExt>.cpm</TargetExt>
     <OutDir>$(USERPROFILE)\AppData\Roaming\CELSYSUserData\CELSYS\CLIPStudioModule\PlugIn\PAINT\ComfyUIPlugin\</OutDir>
-    <IntDir>..\obj\</IntDir>
+    <IntDir>$(ProjectDir)..\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -175,6 +175,7 @@
     <CopyFileToFolders Include="ComfyUIPlugin.ini" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="MaintenanceSafety.h" />
     <ClInclude Include="ComvertImage.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="ComfyUIPlugin.h" />

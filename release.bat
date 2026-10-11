@@ -8,8 +8,8 @@ rem and use the plugin. Run src\build.bat beforehand.
 set "ROOT=%~dp0"
 for %%I in ("%ROOT%") do set "ROOT=%%~fI"
 set "VERSION=%~1"
-if not defined VERSION set "VERSION=v0.5.0"
-set "DEFAULT_DESTINATION=%ROOT%\..\github\release\ComfyUIPlugin_%VERSION%"
+if not defined VERSION set "VERSION=v0.6.0"
+set "DEFAULT_DESTINATION=%ROOT%\releases\ComfyUIPlugin_%VERSION%"
 set "DESTINATION=%~2"
 if not defined DESTINATION set "DESTINATION=%DEFAULT_DESTINATION%"
 
@@ -29,16 +29,8 @@ if not exist "%CPM_SOURCE_DIR%\ComfyUINanoBananaPlugin.cpm" (
 )
 
 if exist "%DESTINATION%\" (
-    echo.
-    echo The existing release folder will be replaced:
-    echo   %DESTINATION%
-    choice /c YN /n /m "Continue"
-    if errorlevel 2 exit /b 1
-    rmdir /s /q "%DESTINATION%"
-    if exist "%DESTINATION%\" (
-        echo Error: Could not remove the existing release folder.
-        exit /b 1
-    )
+    echo Error: Destination already exists. Choose a new destination.
+    exit /b 1
 )
 
 mkdir "%DESTINATION%\SubImage" || goto :ERROR
@@ -53,6 +45,7 @@ for %%F in (
     "png_to_bmp.bat"
     "png_to_bmp.py"
     "ComfyUIPlugin_install.bat"
+    "ComfyUIPlugin_install_en.bat"
     "ComfyUIPlugin_CopyCPM.bat"
 ) do (
     if not exist "%ROOT%\src\%%~F" (
@@ -64,6 +57,9 @@ for %%F in (
 
 copy /y "%CPM_SOURCE_DIR%\ComfyUIPlugin.cpm" "%DESTINATION%\" >nul || goto :ERROR
 copy /y "%CPM_SOURCE_DIR%\ComfyUINanoBananaPlugin.cpm" "%DESTINATION%\" >nul || goto :ERROR
+
+copy /y "%ROOT%\README.md" "%DESTINATION%\README.md" >nul || goto :ERROR
+copy /y "%ROOT%\LICENSE.txt" "%DESTINATION%\LICENSE.txt" >nul || goto :ERROR
 
 robocopy "%ROOT%\input" "%DESTINATION%\input" *.png /e /r:1 /w:1 /nfl /ndl /njh /njs >nul
 if errorlevel 8 goto :ERROR

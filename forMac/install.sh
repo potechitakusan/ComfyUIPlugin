@@ -2,7 +2,10 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-if [ -d "$ROOT/dist/ComfyUIPlugin" ]; then
+if [ -n "${CPM_SOURCE_DIR:-}" ]; then
+    SOURCE="$CPM_SOURCE_DIR"
+    PROJECT_ROOT=$(CDPATH= cd -- "$ROOT/.." && pwd)
+elif [ -d "$ROOT/dist/ComfyUIPlugin" ]; then
     SOURCE="$ROOT/dist/ComfyUIPlugin"
     if [ -f "$ROOT/build.sh" ]; then
         # Development repository layout: forMac is below the project root.

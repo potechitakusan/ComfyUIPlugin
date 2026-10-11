@@ -1,3 +1,0 @@
-[submodule "src/stable-diffusion.cpp"]
-	path = src/stable-diffusion.cpp
-	url = https://github.com/leejet/stable-diffusion.cpp.git

@@ -14,6 +14,9 @@
 #include <array>
 #include <algorithm>
 #include <cctype>
+#include "MaintenanceSafety.h"
+#include <cmath>
+#include <locale>
 #include <wchar.h> // ワイド文字用（日本語フォルダ用を想定したがなくても良いかも）
 #include <chrono>  // sleep_for
 #include <thread>  // sleep_for
@@ -152,6 +155,9 @@ struct FilterInfo {
 	int setting = -1;
 	std::array<int, kSubImageDropdownCount> subimage_indices{};
 	bool use_selection_as_mask = false;
+	bool load_preset_prompt = false;
+	bool trim_to_multiple = false;
+	bool use_32px = false;
 	// bool outpaint_transparent_area = false; // Temporarily disabled.
 };
 
@@ -394,11 +400,12 @@ int exe_command_silent(const std::string& command) {
  * @return true 成功, false 失敗
  */
 bool http_get_to_file(const std::string& url, const std::string& output_filename) {
-    std::string command = "curl -s -o " + output_filename + " \"" + url + "\"";
-    print(("GET Command: " + command).c_str());
+    std::string command = "curl -sS --fail --connect-timeout 5 --max-time 60 -o \"" + output_filename + "\"" + " \"" + url + "\"";
+    print("%s", ("GET Command: " + command).c_str());
+    std::remove(output_filename.c_str());
     int result = exe_command_silent(command);
-    print(("curl GET command returns :" + std::to_string(result)).c_str());
-    return true;
+    print("%s", ("curl GET command returns :" + std::to_string(result)).c_str());
+    return result == 0;
 }
 
 
@@ -411,11 +418,12 @@ bool http_get_to_file(const std::string& url, const std::string& output_filename
  */
 bool http_post_file_to_file(const std::string& url, const std::string& data_filename, const std::string& output_filename) {
     // Windowsで実行する前提として、curlを利用し、JSONをPOST
-    std::string command = "curl -s -X POST -H \"Content-Type: application/json\" -d @" + data_filename + " -o " + output_filename + " \"" + url + "\"";
-    print(("POST Command: " + command).c_str());
-	int result = exe_command_silent(command);
-    print(("curl POST command returns :" + std::to_string(result)).c_str());
-    return true;
+    std::string command = "curl -sS --fail --connect-timeout 5 --max-time 60 -X POST -H \"Content-Type: application/json\" --data-binary @\"" + data_filename + "\" -o \"" + output_filename + "\"" + " \"" + url + "\"";
+    print("%s", ("POST Command: " + command).c_str());
+	std::remove(output_filename.c_str());
+    int result = exe_command_silent(command);
+    print("%s", ("curl POST command returns :" + std::to_string(result)).c_str());
+    return result == 0;
 }
 
 /**
@@ -427,11 +435,12 @@ bool http_post_file_to_file(const std::string& url, const std::string& data_file
  */
 bool http_post_image_to_file(const std::string& url, const std::string& image_filepath, const std::string& image_filename, const std::string& output_filename) {
     // Windowsで実行する前提として、curlを利用し、JSONをPOST
-    std::string command = "curl -s -X POST -F \"image=@" + image_filepath + ";filename=" + image_filename + "\" -o " + output_filename + " \"" + url + "\"";
-    print(("POST Command: " + command).c_str());
-	int result = exe_command_silent(command);
-    print(("curl POST command returns :" + std::to_string(result)).c_str());
-    return true;
+    std::string command = "curl -sS --fail --connect-timeout 5 --max-time 60 -X POST -F \"image=@" + image_filepath + ";filename=" + image_filename + "\" -o \"" + output_filename + "\"" + " \"" + url + "\"";
+    print("%s", ("POST Command: " + command).c_str());
+	std::remove(output_filename.c_str());
+    int result = exe_command_silent(command);
+    print("%s", ("curl POST command returns :" + std::to_string(result)).c_str());
+    return result == 0;
 }
 
 static void LogImageConversionFailure(const char* conversion, const std::string& errorMessage) {
@@ -487,7 +496,7 @@ std::string run_workflow(const std::string& workflow_json_path, const std::strin
 
     std::ifstream ifs(temp_res_file);
     if (!ifs.is_open()) {
-        print(("Error: Could not open response file: " + temp_res_file).c_str() );
+        print("%s", ("Error: Could not open response file: " + temp_res_file).c_str());
         return "";
     }
     
@@ -541,7 +550,7 @@ std::string get_history(const std::string& prompt_id) {
     // std::remove(temp_res_file.c_str());
 
 	print("content");
-	print(content.c_str());
+	print("%s", content.c_str());
 
     return content; // JSON全体を文字列として返す
 }
@@ -575,7 +584,7 @@ std::string get_image(const std::string& filename, const std::string& type, cons
 std::string read_file_to_string(const std::string& path) {
     std::ifstream file(path);
     if (!file.is_open()) {
-        print(("Error: Could not open file: " + path).c_str());
+        print("%s", ("Error: Could not open file: " + path).c_str());
         return "";
     }
     std::stringstream buffer;
@@ -603,7 +612,7 @@ std::string ansi_to_utf8(const std::string& value) {
 	const int wideLength = MultiByteToWideChar(CP_ACP, 0, value.c_str(), -1, nullptr, 0); if (wideLength <= 0) return value;
 	std::vector<wchar_t> wide(static_cast<size_t>(wideLength)); MultiByteToWideChar(CP_ACP, 0, value.c_str(), -1, wide.data(), wideLength);
 	const int utf8Length = WideCharToMultiByte(CP_UTF8, 0, wide.data(), -1, nullptr, 0, nullptr, nullptr); if (utf8Length <= 0) return value;
-	std::string utf8(static_cast<size_t>(utf8Length - 1), '\0'); WideCharToMultiByte(CP_UTF8, 0, wide.data(), -1, utf8.data(), utf8Length, nullptr, nullptr); return utf8;
+	std::string utf8(static_cast<size_t>(utf8Length), '\0'); WideCharToMultiByte(CP_UTF8, 0, wide.data(), -1, utf8.data(), utf8Length, nullptr, nullptr); utf8.resize(static_cast<size_t>(utf8Length - 1)); return utf8;
 #else
 	return EnsureUtf8ForMac(value);
 #endif
@@ -689,7 +698,38 @@ static std::string NormalizeFilenamePrefixSeparatorsForMac(std::string json) {
  * ワークフローをComfyUIサーバーのキューに送信する
  * @param prompt_json ワークフローのJSON文字列
  */
+// Reason codes are safe to log; server responses and API keys are not shown in dialogs.
+static std::string g_LastFailureCode;
+static std::wstring g_LastFailureMessage;
+static void SetFailure(const char* code, const wchar_t* message) {
+    g_LastFailureCode = code;
+    g_LastFailureMessage = message;
+    print("ComfyUIPlugin error: %s", code);
+}
+static bool AbortFilter(const char* code = nullptr, const wchar_t* message = nullptr) {
+    if (code) SetFailure(code, message);
+    if (g_LastFailureMessage.empty()) SetFailure("GENERATION_FAILED", L"画像処理に失敗しました。ComfyUIの状態とワークフローを確認してください。");
+#if !defined(COMFYUI_TEST_NO_DIALOG)
+    const std::wstring detail = g_LastFailureMessage + L"\n\n詳細はプラグイン配置先の debuglog.txt を確認してください。";
+#if defined(_WIN32)
+    MessageBoxW(GetActiveWindow(), detail.c_str(), L"ComfyUIPlugin v0.6.0", MB_OK | MB_ICONERROR);
+#elif defined(__APPLE__)
+    CFStringRef body = CFStringCreateWithBytes(kCFAllocatorDefault,
+        reinterpret_cast<const UInt8*>(detail.data()), detail.size() * sizeof(wchar_t), kCFStringEncodingUTF32LE, false);
+    if (body) {
+        CFOptionFlags response = 0;
+        CFUserNotificationDisplayAlert(0, kCFUserNotificationStopAlertLevel, nullptr, nullptr, nullptr,
+            CFSTR("ComfyUIPlugin v0.6.0"), body, CFSTR("OK"), nullptr, nullptr, &response);
+        CFRelease(body);
+    }
+#endif
+#endif
+    return false;
+}
+
 std::string queue_prompt(const std::string prompt_json) {
+	g_LastFailureCode.clear();
+	g_LastFailureMessage.clear();
 
 	std::string prompt_json_to = prompt_json;
 
@@ -700,14 +740,14 @@ std::string queue_prompt(const std::string prompt_json) {
 	if (!g_APIKey.empty()) {
 		payload_data += " , \"extra_data\": { ";
 		payload_data += " \"api_key_comfy_org\": ";
-		payload_data += " \"" + g_APIKey + "\" ";
+		payload_data += " \"" + MaintenanceSafety::EscapeJson(ansi_to_utf8(g_APIKey)) + "\" ";
 		payload_data += " } ";
 	}
 	payload_data += " } ";
 
 	// print(payload_data.c_str());
 
-    print(("Write to json:" + g_TempPostJsonPath).c_str());
+    print("%s", ("Write to json:" + g_TempPostJsonPath).c_str());
 	// ペイロードをファイル出力し、-dオプションで渡す
 	write_json_to_temp(payload_data.c_str(), g_TempPostJsonPath);
     print("Write Finished");
@@ -716,14 +756,16 @@ std::string queue_prompt(const std::string prompt_json) {
 	std::string client_id = "";
 
 	std::string prompt_id = run_workflow(g_TempPostJsonPath, client_id);
+	if (prompt_id.empty()) { SetFailure("SUBMIT_FAILED", L"ワークフローを送信できませんでした。ComfyUIの起動、接続先、API形式のJSON、必要なノードを確認してください。"); return ""; }
 
     std::string history_content;
 	for (int i = 0; i < g_RetryMaxCount; i++) {
 		history_content = get_history(prompt_id);
+		if (history_content.empty()) { SetFailure("HISTORY_FAILED", L"ComfyUIの実行状況を取得できませんでした。接続先とComfyUIの状態を確認してください。"); return ""; }
         size_t error_pos = history_content.find("execution_error");
 		if (error_pos != std::string::npos) {
 			print("");
-			print("history has returned execution error");
+			SetFailure("EXECUTION_FAILED", L"ComfyUIでワークフローの実行に失敗しました。必要なノード・モデル・入力を確認し、ComfyUI側のエラーを確認してください。");
 			print("");
 			size_t message_pos = history_content.find("exception_message");
 			if (message_pos != std::string::npos) {
@@ -733,7 +775,7 @@ std::string queue_prompt(const std::string prompt_json) {
 				message = replace_all(message, "###back_to_n###", "\\\\n");
 				message = replace_all(message, "\", \"", "");
 				
-				print(message.c_str());
+				print("%s", message.c_str());
 				print("");
 
 			}			
@@ -754,36 +796,41 @@ std::string queue_prompt(const std::string prompt_json) {
     if (image_pos != std::string::npos) {
 		// "filename" 抽出
 		size_t fn_start = image_pos;
-		size_t fn_end = history_content.find(".png", fn_start) + 4;
-		print(std::to_string(fn_start).c_str());
-		print(std::to_string(fn_end).c_str());
+		const auto pngEnd = history_content.find(".png", fn_start);
+		size_t fn_end = pngEnd == std::string::npos ? fn_start : pngEnd + 4;
+		print("%s", std::to_string(fn_start).c_str());
+		print("%s", std::to_string(fn_end).c_str());
 		if (fn_start < fn_end) filename = history_content.substr(fn_start, fn_end - fn_start);
 
-		// "type" 抽出
-		size_t t_pos = history_content.find("\"type\"", image_pos);
-		if (t_pos != std::string::npos) {
-			size_t t_start = history_content.find('\"', t_pos + 6) + 1;
-			size_t t_end = history_content.find('\"', t_start);
-			if (t_start < t_end) type = history_content.substr(t_start, t_end - t_start);
-		}
-
-		// "subfolder" 抽出
-		size_t sf_pos = history_content.find("\"subfolder\"", image_pos);
-		if (sf_pos != std::string::npos) {
-			size_t sf_start = history_content.find('\"', sf_pos + 11) + 1;
-			size_t sf_end = history_content.find('\"', sf_start);
-			if (sf_start < sf_end) subfolder = history_content.substr(sf_start, sf_end - sf_start);
-		}
+		// type / subfolder は、このファイル名を含む出力オブジェクト内だけから読む。
+		// 空文字("subfolder": "")は出力ルートを表す明示値。フィールド欠落のときだけ既定値を使う。
+		const size_t objStart = history_content.rfind('{', image_pos);
+		const size_t objEnd = history_content.find('}', image_pos);
+		auto readStringField = [&](const char* key, std::string& value) {
+			if (objStart == std::string::npos || objEnd == std::string::npos) return;
+			const size_t keyPos = history_content.find(std::string("\"") + key + "\"", objStart);
+			if (keyPos == std::string::npos || keyPos >= objEnd) return;
+			const size_t colon = history_content.find(':', keyPos);
+			if (colon == std::string::npos || colon >= objEnd) return;
+			const size_t open = history_content.find_first_not_of(" \t\r\n", colon + 1);
+			if (open == std::string::npos || open >= objEnd || history_content[open] != '"') return;
+			const size_t close = history_content.find('"', open + 1);
+			if (close == std::string::npos || close > objEnd) return;
+			value = history_content.substr(open + 1, close - open - 1);
+		};
+		readStringField("type", type);
+		readStringField("subfolder", subfolder);
 	}
 
-	print(filename.c_str());
+	print("%s", filename.c_str());
 
-    std::string temp_image_path = get_image(filename, type, subfolder);
+    if (filename.empty()) { SetFailure("OUTPUT_NOT_FOUND", L"待機時間内に出力PNGを取得できませんでした。処理時間とリトライ設定、SaveImageのprefix（CCPImage_）を確認してください。"); return ""; }
+	std::string temp_image_path = get_image(filename, type, subfolder);
     if (temp_image_path.empty()) {
-        print("Error: Failed to retrieve image data.");
+        SetFailure("DOWNLOAD_FAILED", L"ComfyUIの出力画像を取得できませんでした。接続先と保存された画像を確認してください。");
     }
 
-	print(temp_image_path.c_str());
+	print("%s", temp_image_path.c_str());
 
 	return temp_image_path;
 
@@ -845,6 +892,9 @@ enum PropertyKey {
 	ITEM_NUM3,
 	ITEM_USE_SELECTION_AS_MASK,
 	ITEM_OUTPAINT_TRANSPARENT_AREA,
+	ITEM_LOAD_PRESET_PROMPT,
+	ITEM_TRIM_TO_32PX,
+	ITEM_TRIM_TO_MULTIPLE,
 };
 constexpr std::array<PropertyKey, kNumberParameterCount> kNumberPropertyKeys = {
 	ITEM_NUM1,
@@ -939,7 +989,7 @@ static std::vector<std::string> GetIniSectionsFromFile(const std::string& iniPat
 	for (const auto& name : sectionNames) {
 		if (name == "COMMON") continue;
 		if (!mode.empty()) {
-			print(("mode :" + mode + ", " + name).c_str());
+			print("%s", ("mode :" + mode + ", " + name).c_str());
 			if (name.find(mode) != std::string::npos) result.push_back(name);
 		} else {
 			result.push_back(name);
@@ -975,7 +1025,7 @@ static std::vector<std::string> GetSubImages()
     try {
 		std::string folderPath = g_BasePath + "SubImage";
         if (!std::filesystem::exists(folderPath)) {
-            print(("フォルダが存在しません: SubImage at " + g_BasePath).c_str());
+            print("%s", ("フォルダが存在しません: SubImage at " + g_BasePath).c_str());
             return imageFiles;
         }
 
@@ -1015,11 +1065,13 @@ static std::string ResolveSubImageFilename(int selection) {
 
 /// プロパティの初期化
 static void InitProperty(FilterPlugIn::Property& p, std::string mode) {
-	auto setting = p.addEnumerationItem(ITEM_SETTING, "Setting");
+	auto setting = p.addEnumerationItem(ITEM_SETTING, L"Setting");
 	for(int i = 0; i < g_Settings.size(); ++i) {
 		setting.addValue(i, ShiftJIS_to_UTF16(g_Settings[i])); // UI側はUNICODEが良い
 	}
 
+	p.addBooleanItem(ITEM_LOAD_PRESET_PROMPT, L"Setting変更時に既定Promptを読み込む", false);
+	p.setItemStoreValue(ITEM_LOAD_PRESET_PROMPT);
 	p.addStringItem(ITEM_PROMPT, "Prompt", 800);
 	p.setItemStoreValue(ITEM_PROMPT);
 	if (mode != "Banana") {
@@ -1030,7 +1082,9 @@ static void InitProperty(FilterPlugIn::Property& p, std::string mode) {
 		p.addDecimalItem(kNumberPropertyKeys[i], kNumberPropertyNames[i],
 			kDefaultNumberValues[i], kDefaultNumberMinimums[i], kDefaultNumberMaximums[i]);
 	}
-	p.addBooleanItem(ITEM_USE_SELECTION_AS_MASK, L"選択範囲をマスクとし、対象レイヤーのキャンバス全体を渡す", false);
+	p.addBooleanItem(ITEM_USE_SELECTION_AS_MASK, L"選択範囲の外接矩形をマスクにしてレイヤー全体を送信", false);
+	p.addBooleanItem(ITEM_TRIM_TO_MULTIPLE, L"16pxの倍数に合うように領域を減らす（右端・下端）", false);
+	p.addBooleanItem(ITEM_TRIM_TO_32PX, L"上記の調整を32px単位にする", false);
 	p.setItemStoreValue(ITEM_USE_SELECTION_AS_MASK);
 	// p.addBooleanItem(ITEM_OUTPAINT_TRANSPARENT_AREA, L"外側の透明部分をアウトペイントする", false); // Temporarily disabled.
 // p.setItemStoreValue(ITEM_OUTPAINT_TRANSPARENT_AREA); // Temporarily disabled.
@@ -1175,6 +1229,7 @@ static void iniUserPreferred(const std::string& defaultPath, const std::string& 
 /// @param propertyObject 反映先プロパティ
 static std::string NumberToJson(double value) {
 	std::ostringstream stream;
+	stream.imbue(std::locale::classic());
 	stream << std::setprecision(15) << value;
 	return stream.str();
 }
@@ -1187,12 +1242,12 @@ static void LoadNumberSetting(const std::string& defaultPath, const std::string&
 	try {
 		value = std::stod(text);
 	} catch (const std::exception&) {
-		print(("Invalid numeric INI value: [" + section + "] " + key + " = " + text).c_str());
+		print("%s", ("Invalid numeric INI value: [" + section + "] " + key + " = " + text).c_str());
 	}
 }
 
 // resetNumberValues が false の場合は、前回実行時の数値を UI に戻す。
-static void SwitchToSetting(int index, FilterPlugIn::Property& property, bool resetNumberValues) {
+static void SwitchToSetting(int index, FilterPlugIn::Property& property, bool resetNumberValues, bool resetPromptValues = false) {
 	if (index < 0 || g_Settings.size() <= index) return;
 	const auto setting = g_Settings[index];
 
@@ -1202,7 +1257,7 @@ static void SwitchToSetting(int index, FilterPlugIn::Property& property, bool re
 
 	g_params.template_workflow_filename.clear();
     iniUserPreferred(iniPath, userIniPath, setting, "template_workflow_filename", g_params.template_workflow_filename);
-	if (resetNumberValues) {
+	if (resetPromptValues) {
 		g_params.prompt.clear();
 		g_params.negative_prompt.clear();
         iniUserPreferred(iniPath, userIniPath, setting, "prompt", g_params.prompt);
@@ -1218,7 +1273,7 @@ static void SwitchToSetting(int index, FilterPlugIn::Property& property, bool re
 		LoadNumberSetting(iniPath, userIniPath, setting, numberName + "_max", g_params.number_maximums[i]);
 		LoadNumberSetting(iniPath, userIniPath, setting, numberName + "_default", g_params.number_defaults[i]);
 		if (g_params.number_minimums[i] > g_params.number_maximums[i]) {
-			print(("Invalid numeric range: [" + setting + "] " + numberName).c_str());
+			print("%s", ("Invalid numeric range: [" + setting + "] " + numberName).c_str());
 			g_params.number_minimums[i] = kDefaultNumberMinimums[i];
 			g_params.number_maximums[i] = kDefaultNumberMaximums[i];
 		}
@@ -1231,14 +1286,14 @@ static void SwitchToSetting(int index, FilterPlugIn::Property& property, bool re
 		property.setDecimal(kNumberPropertyKeys[i], g_params.numbers[i]);
 	}
 	print("SwitchToSetting:");
-	print(setting.c_str());
-	print(g_params.template_workflow_filename.c_str());
-	print(g_params.prompt.c_str());
-	print(g_params.negative_prompt.c_str());
+	print("%s", setting.c_str());
+	print("%s", g_params.template_workflow_filename.c_str());
+	print("%s", g_params.prompt.c_str());
+	print("%s", g_params.negative_prompt.c_str());
 
 	// プロパティへの反映
 	property.setEnumeration(ITEM_SETTING, index);
-	if (resetNumberValues) {
+	if (resetPromptValues) {
 		property.setStringDefault(ITEM_PROMPT, ShiftJIS_to_UTF16(g_params.prompt));
 		property.setStringDefault(ITEM_NPROMPT, ShiftJIS_to_UTF16(g_params.negative_prompt));
         property.setString(ITEM_PROMPT, ShiftJIS_to_UTF16(g_params.prompt));
@@ -1253,7 +1308,7 @@ static bool SyncProperty(FilterPlugIn::Int itemKey, FilterPlugIn::PropertyObject
 	FilterPlugIn::Property property(info.server, propertyObject);
 
 	print("setting itemKey:");
-	print(std::to_string(itemKey).c_str());
+	print("%s", std::to_string(itemKey).c_str());
 	
 	switch (itemKey) {
 	case ITEM_SETTING:
@@ -1261,9 +1316,11 @@ static bool SyncProperty(FilterPlugIn::Int itemKey, FilterPlugIn::PropertyObject
 		// 設定変更を検出してコンフィグを切り替える
 		auto setting = property.getEnumeration(ITEM_SETTING);
 		print("setting:");
-		print(std::to_string(setting).c_str());
+		print("%s", std::to_string(setting).c_str());
 		if (info.setting != setting) {
-			SwitchToSetting(setting, property, true);
+			property.sync(ITEM_PROMPT, g_params.prompt);
+			property.sync(ITEM_NPROMPT, g_params.negative_prompt);
+			SwitchToSetting(setting, property, true, info.load_preset_prompt);
 			info.setting = setting;
 			return true;
 		}
@@ -1332,6 +1389,12 @@ static bool SyncProperty(FilterPlugIn::Int itemKey, FilterPlugIn::PropertyObject
 		}
 		break;
 	}
+	case ITEM_LOAD_PRESET_PROMPT:
+		if (property.sync(ITEM_LOAD_PRESET_PROMPT, info.load_preset_prompt)) {
+			if (info.load_preset_prompt) SwitchToSetting(info.setting, property, false, true);
+			return true;
+		}
+		return false;
 	case ITEM_PROMPT:
 		return property.sync(ITEM_PROMPT, g_params.prompt);
 	case ITEM_NPROMPT:
@@ -1344,6 +1407,10 @@ static bool SyncProperty(FilterPlugIn::Int itemKey, FilterPlugIn::PropertyObject
 		return property.sync(ITEM_NUM3, g_params.numbers[2]);
 	case ITEM_USE_SELECTION_AS_MASK:
 		return property.sync(ITEM_USE_SELECTION_AS_MASK, info.use_selection_as_mask);
+	case ITEM_TRIM_TO_32PX:
+		return property.sync(ITEM_TRIM_TO_32PX, info.use_32px);
+	case ITEM_TRIM_TO_MULTIPLE:
+		return property.sync(ITEM_TRIM_TO_MULTIPLE, info.trim_to_multiple);
 	// 	case ITEM_OUTPAINT_TRANSPARENT_AREA:
 		// 		return property.sync(ITEM_OUTPAINT_TRANSPARENT_AREA, info.outpaint_transparent_area);
 	}
@@ -1385,8 +1452,8 @@ bool InitializeFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std
 	std::string usePythonImageConversion = "false";
 	iniWithOverride(iniPath, userIniOptionalPath, "COMMON", "use_python_image_conversion", usePythonImageConversion);
 
-	g_RetryMaxCount = std::stoi(retryMaxCount);
-	g_RetryWaitSeconds = std::stoi(retryWaitSeconds);
+	g_RetryMaxCount = MaintenanceSafety::PositiveInteger(retryMaxCount, 30, 3600);
+	g_RetryWaitSeconds = MaintenanceSafety::PositiveInteger(retryWaitSeconds, 3, 60);
 	g_UsePythonImageConversion = iniBoolean(usePythonImageConversion);
 	print(g_UsePythonImageConversion
 		? "Image conversion: Python fallback"
@@ -1399,7 +1466,7 @@ bool InitializeFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std
 	g_SubImages = GetSubImages();
 	const int noImageIndex = static_cast<int>(g_SubImages.size());
 
-	info->subimage_indices[0] = g_SubImages.empty() ? noImageIndex : 0;
+	info->subimage_indices[0] = noImageIndex;
 	for (size_t i = 1; i < kSubImageDropdownCount; ++i) {
 		info->subimage_indices[i] = noImageIndex;
 	}
@@ -1431,13 +1498,16 @@ bool InitializeFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std
 	property.setEnumeration(ITEM_SUBIMAGE_PICTURE6, info->subimage_indices[4]);
 	property.setEnumeration(ITEM_SUBIMAGE_PICTURE7, info->subimage_indices[5]);
 	property.setEnumeration(ITEM_SUBIMAGE_PICTURE8, info->subimage_indices[6]);
+	property.setBoolean(ITEM_LOAD_PRESET_PROMPT, info->load_preset_prompt);
+	property.setBoolean(ITEM_TRIM_TO_32PX, info->use_32px);
+	property.setBoolean(ITEM_TRIM_TO_MULTIPLE, info->trim_to_multiple);
 	property.setBoolean(ITEM_USE_SELECTION_AS_MASK, info->use_selection_as_mask);
 	// property.setBoolean(ITEM_OUTPAINT_TRANSPARENT_AREA, info->outpaint_transparent_area); // Temporarily disabled.
 	initialize.SetProperty(property);
 
 	// 初回は0番設定に
 	if (!g_Settings.empty()) {
-		SwitchToSetting(0, property, true);
+		SwitchToSetting(0, property, true, true);
 		info->setting = 0;
 	} else {
 		print("iniファイルに有効な設定セクションが見つかりませんでした。");
@@ -1516,7 +1586,7 @@ struct BMPInfoHeader {
 bool load_bmp_rgb_to_buffer(const std::string& filename, ImageBuffer& img_data) {
     std::ifstream file(filename, std::ios::in | std::ios::binary);
     if (!file) {
-        print(("エラー: ファイルを開けませんでした: " + filename).c_str());
+        print("%s", ("エラー: ファイルを開けませんでした: " + filename).c_str());
         return false;
     }
 
@@ -1620,7 +1690,7 @@ bool write_bmp_file(const ImageBuffer& buffer, const std::string& filename) {
     // ファイルを開く (バイナリモードで出力)
     std::ofstream ofs(filename, std::ios::binary);
     if (!ofs) {
-        print(("Error: Could not open file " + filename + " for writing.").c_str());
+        print("%s", ("Error: Could not open file " + filename + " for writing.").c_str());
         return false;
     }
 
@@ -1654,7 +1724,7 @@ bool write_bmp_file(const ImageBuffer& buffer, const std::string& filename) {
     }
 
     ofs.close();
-	print(("Successfully wrote BMP file: " + filename).c_str());
+	print("%s", ("Successfully wrote BMP file: " + filename).c_str());
 	
     return true;
 }
@@ -1663,7 +1733,7 @@ bool write_bmp_file(const ImageBuffer& buffer, const std::string& filename) {
 FilterPlugIn::Block read24BitBmpBlock(const std::string& filename) {
     std::ifstream file(filename, std::ios::binary);
     if (!file) {
-        print(("Error: ファイルが見つかりません: " + filename).c_str());
+        print("%s", ("Error: ファイルが見つかりません: " + filename).c_str());
         return FilterPlugIn::Block{};
     }
 
@@ -1697,7 +1767,7 @@ FilterPlugIn::Block read24BitBmpBlock(const std::string& filename) {
     
     FilterPlugIn::Int physicalDataSize = height * actualRowBytes;
 
-	print(("physicalDataSize:" + std::to_string(physicalDataSize)).c_str());
+	print("%s", ("physicalDataSize:" + std::to_string(physicalDataSize)).c_str());
 	// print(("dataOffset:" + std::to_string(dataOffset)).c_str());
 
     // --- 3. ファイルからの物理データ読み込み ---
@@ -1762,8 +1832,42 @@ std::string getDateString() {
 
 /// フィルタ実行f
 /// @return 正常終了ならtrue
-bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::string mode) {
+static bool LoadOutputImage(const std::string& path, int width, int height, ImageBuffer& image) {
+	// Reject incompatible dimensions before allocating an image-sized buffer.
+	std::ifstream file(path, std::ios::binary);
+	BMPFileHeader fileHeader{};
+	BMPInfoHeader infoHeader{};
+	if (!file.read(reinterpret_cast<char*>(&fileHeader), sizeof(fileHeader)) ||
+		!file.read(reinterpret_cast<char*>(&infoHeader), sizeof(infoHeader))) return false;
+	const auto decodedHeight = std::abs(static_cast<long long>(infoHeader.height));
+	if (width <= 0 || height <= 0 || fileHeader.signature != 0x4D42 ||
+		infoHeader.width != width || decodedHeight != height ||
+		infoHeader.bits_per_pixel != 24 || infoHeader.compression != 0) return false;
+	return load_bmp_rgb_to_buffer(path, image) && image.get_width() == width && image.get_height() == height;
+}
+
+// Keep the origin fixed: omitted right/bottom pixels never enter the image buffer.
+static int ProcessingAlignment(bool trim, bool use32px) {
+	return trim ? (use32px ? 32 : 16) : 0;
+}
+
+static bool AdjustProcessingRects(FilterPlugIn::Rect& input, FilterPlugIn::Rect& output, int multiple) {
+	if (multiple != 0 && multiple != 16 && multiple != 32) return false;
+	if (multiple) {
+		const auto width = input.right - input.left;
+		const auto height = input.bottom - input.top;
+		if (width < multiple || height < multiple) return false;
+		input.right -= width % multiple;
+		input.bottom -= height % multiple;
+		output = FilterPlugIn::intersectRects(output, input);
+	}
+	return !FilterPlugIn::isRectEmpty(input) && !FilterPlugIn::isRectEmpty(output);
+}
+
+static bool RunFilterImpl(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::string mode) {
 	print("RunFilter start");
+	g_LastFailureCode.clear();
+	g_LastFailureMessage.clear();
 	FilterPlugIn::Run run(server);
 	auto info = static_cast<FilterInfo*>(*data);
 	info->server = server;
@@ -1772,7 +1876,11 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 	FilterPlugIn::Property property(server, run.GetProperty());
 	property.sync(ITEM_PROMPT, g_params.prompt);
 	property.sync(ITEM_NPROMPT, g_params.negative_prompt);
-	property.sync(ITEM_USE_SELECTION_AS_MASK, info->use_selection_as_mask);
+	// チェック状態はFilterInfoが保持する。ホスト側の初期値で上書きせず、開く前にホストへ戻す。
+	property.setBoolean(ITEM_LOAD_PRESET_PROMPT, info->load_preset_prompt);
+	property.setBoolean(ITEM_TRIM_TO_32PX, info->use_32px);
+	property.setBoolean(ITEM_TRIM_TO_MULTIPLE, info->trim_to_multiple);
+	property.setBoolean(ITEM_USE_SELECTION_AS_MASK, info->use_selection_as_mask);
 	// property.sync(ITEM_OUTPAINT_TRANSPARENT_AREA, info->outpaint_transparent_area); // Temporarily disabled.
 	// API 実行後に変更された数値を保持したままフィルターを開く。
 	SwitchToSetting(info->setting, property, false);
@@ -1787,7 +1895,7 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 			std::string logMessage = "subimage_selection[" + std::to_string(i) + "] : ";
 			logMessage += g_params.input_subimage_filenames[i].empty() ? kNoImageDisplayName : g_params.input_subimage_filenames[i];
 
-			print(logMessage.c_str());
+			print("%s", logMessage.c_str());
 		}
 
 		property.setEnumeration(ITEM_SUBIMAGE, info->subimage_indices[0]);
@@ -1799,11 +1907,14 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 			property.setEnumeration(ITEM_SUBIMAGE_PICTURE6, info->subimage_indices[4]);
 			property.setEnumeration(ITEM_SUBIMAGE_PICTURE7, info->subimage_indices[5]);
 			property.setEnumeration(ITEM_SUBIMAGE_PICTURE8, info->subimage_indices[6]);
-	property.setBoolean(ITEM_USE_SELECTION_AS_MASK, info->use_selection_as_mask);
-	// property.setBoolean(ITEM_OUTPAINT_TRANSPARENT_AREA, info->outpaint_transparent_area); // Temporarily disabled.
-		}		
+			// property.setBoolean(ITEM_OUTPAINT_TRANSPARENT_AREA, info->outpaint_transparent_area); // Temporarily disabled.
+		}
 	};
 	refreshSelectedSubImages();
+	if (info->setting < 0 || static_cast<size_t>(info->setting) >= g_Settings.size() || g_params.template_workflow_filename.empty())
+		return AbortFilter("SETTING_MISSING", L"有効なSettingがありません。INIの設定とtemplate_workflow_filenameを確認してください。");
+	for (double value : g_params.numbers) if (!std::isfinite(value))
+		return AbortFilter("NUMBER_INVALID", L"数値パラメーターが不正です。有限の数値を指定してください。");
 
 	// 選択範囲は外接矩形だけを利用する。選択範囲オフスクリーン API は非矩形選択時に不安定なため呼び出さない。
 	FilterPlugIn::Rect selectAreaRect = run.GetSelectArea();
@@ -1812,21 +1923,40 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 	FilterPlugIn::Rect fullLayerRect{}; const bool hasFullLayerRect = GetFullLayerRect(offscreenSource, fullLayerRect);
 	print("Selection rect: [%d, %d, %d, %d], full layer rect: [%d, %d, %d, %d]", selectAreaRect.left, selectAreaRect.top, selectAreaRect.right, selectAreaRect.bottom, fullLayerRect.left, fullLayerRect.top, fullLayerRect.right, fullLayerRect.bottom);
 	if (FilterPlugIn::isRectEmpty(selectAreaRect) && hasFullLayerRect) { selectAreaRect = fullLayerRect; print("Selection rectangle is empty; using the full layer rectangle."); }
-	const bool useFullLayerInput = info->use_selection_as_mask;
-	FilterPlugIn::Rect inputAreaRect = selectAreaRect;
-	if (useFullLayerInput && hasFullLayerRect) inputAreaRect = fullLayerRect;
-	else if (useFullLayerInput) print("Mask mode: failed to get full layer rect; using selection rectangle.");
-	if (FilterPlugIn::isRectEmpty(inputAreaRect)) { print("Aborting process because the input rectangle is empty."); return false; }
-	const FilterPlugIn::Rect outputAreaRect = selectAreaRect;
-	const auto width = inputAreaRect.right - inputAreaRect.left; const auto height = inputAreaRect.bottom - inputAreaRect.top;
-	const auto offsetX = inputAreaRect.left; const auto offsetY = inputAreaRect.top;
-	if (info->use_selection_as_mask) print("Input mode: full layer with rectangular selection mask");
-	else print("Input mode: selection bounding rectangle");
+	if (FilterPlugIn::isRectEmpty(selectAreaRect)) return AbortFilter("INPUT_EMPTY", L"処理対象の画像範囲が空です。ラスターレイヤーと選択範囲を確認してください。");
 
 	// メイン処理
 	while (true) {
 		if (run.Process(FilterPlugIn::Run::States::Start) == FilterPlugIn::Run::Results::Exit) break;
+		// OKを押した時点のダイアログ値を取り込んでから、処理範囲・送信寸法・書き戻し範囲を確定する。
+		property.sync(ITEM_PROMPT, g_params.prompt);
+		property.sync(ITEM_NPROMPT, g_params.negative_prompt);
+		property.sync(ITEM_LOAD_PRESET_PROMPT, info->load_preset_prompt);
+		property.sync(ITEM_TRIM_TO_32PX, info->use_32px);
+		property.sync(ITEM_TRIM_TO_MULTIPLE, info->trim_to_multiple);
+		property.sync(ITEM_USE_SELECTION_AS_MASK, info->use_selection_as_mask);
+		for (size_t i = 0; i < kNumberParameterCount; ++i) property.sync(kNumberPropertyKeys[i], g_params.numbers[i]);
 		refreshSelectedSubImages();
+
+		const bool useFullLayerInput = info->use_selection_as_mask;
+		FilterPlugIn::Rect inputAreaRect = selectAreaRect;
+		if (useFullLayerInput && hasFullLayerRect) inputAreaRect = fullLayerRect;
+		else if (useFullLayerInput) print("Mask mode: failed to get full layer rect; using selection rectangle.");
+		if (FilterPlugIn::isRectEmpty(inputAreaRect)) return AbortFilter("INPUT_EMPTY", L"処理対象の画像範囲が空です。ラスターレイヤーと選択範囲を確認してください。");
+		FilterPlugIn::Rect outputAreaRect = selectAreaRect;
+		const int alignment = ProcessingAlignment(info->trim_to_multiple, info->use_32px);
+		if (!AdjustProcessingRects(inputAreaRect, outputAreaRect, alignment))
+			return AbortFilter("INPUT_ALIGNMENT_EMPTY", alignment == 32
+				? L"32px単位に調整すると処理対象がなくなります。送信範囲の幅・高さを32px以上にし、選択範囲が残る位置へ広げるか、サイズ調整のチェックを外してください。"
+				: L"16px単位に調整すると処理対象がなくなります。送信範囲の幅・高さを16px以上にし、選択範囲が残る位置へ広げるか、サイズ調整のチェックを外してください。");
+		if (alignment) print("%dpx alignment: input [%d, %d, %d, %d], output [%d, %d, %d, %d]", alignment, inputAreaRect.left, inputAreaRect.top, inputAreaRect.right, inputAreaRect.bottom, outputAreaRect.left, outputAreaRect.top, outputAreaRect.right, outputAreaRect.bottom);
+		const auto width = inputAreaRect.right - inputAreaRect.left; const auto height = inputAreaRect.bottom - inputAreaRect.top;
+		const auto offsetX = inputAreaRect.left; const auto offsetY = inputAreaRect.top;
+		if (info->use_selection_as_mask) print("Input mode: full layer with rectangular selection mask");
+		else print("Input mode: selection bounding rectangle");
+
+		const auto prompt_original = read_file_to_string(g_BasePath + g_params.template_workflow_filename);
+		if (prompt_original.empty()) return AbortFilter("TEMPLATE_MISSING", L"APIテンプレートを読み込めません。Settingのファイル名とプラグイン配置先のJSONを確認してください。");
 
 		// パラメータの取得
 		// 入力画像の取得
@@ -1857,11 +1987,13 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 			// 			if (info->outpaint_transparent_area && !CopyLayerAlphaToRgba(offscreenSource, inputAreaRect, rgba)) { print("Aborting process because the layer alpha channel could not be read for outpaint mask."); return false; } // Temporarily disabled.
 			if (info->use_selection_as_mask) ApplyRectangleSelectionMask(selectAreaRect, inputAreaRect, rgba);
 			std::string errorMessage;
-			if (!ComvertImage::WriteRgbaPng(g_BasePath + tempImageFileName + ".png", rgba.data(), width, height, &errorMessage)) { LogImageConversionFailure("RGBA PNG creation for ComfyUI mask", errorMessage); return false; }
-		} else { write_bmp_file(inputImageBuffer, g_BasePath + tempImageFileName +".bmp"); if (!call_bmp_to_png(tempImageFileName + ".bmp")) { print("Aborting process because BMP to PNG conversion failed."); return false; } }
+			if (!ComvertImage::WriteRgbaPng(g_BasePath + tempImageFileName + ".png", rgba.data(), width, height, &errorMessage)) { LogImageConversionFailure("RGBA PNG creation for ComfyUI mask", errorMessage); return AbortFilter("INPUT_CONVERSION_FAILED", L"送信用の画像を作成できませんでした。保存先の権限と画像形式を確認してください。"); }
+		} else { if (!write_bmp_file(inputImageBuffer, g_BasePath + tempImageFileName +".bmp") || !call_bmp_to_png(tempImageFileName + ".bmp")) return AbortFilter("INPUT_CONVERSION_FAILED", L"送信用の画像を作成できませんでした。保存先の権限と画像変換設定を確認してください。"); }
 		// 入力画像を事前にPOST
         std::string url = g_ServerAddress + "/upload/image";
-		http_post_image_to_file(url, g_BasePath + tempImageFileName + ".png", inputImageFileName + ".png", "temp_json_preimage_res.json");
+		if (!http_post_image_to_file(url, g_BasePath + tempImageFileName + ".png", inputImageFileName + ".png", "temp_json_preimage_res.json")) {
+			return AbortFilter("INPUT_UPLOAD_FAILED", L"対象画像を送信できませんでした。ComfyUIの起動、接続先、送信用画像を確認してください。");
+		}
 
 		for (size_t i = 0; i < kSubImageDropdownCount; ++i) {
 			const auto& selectedSubImage = g_params.input_subimage_filenames[i];
@@ -1869,31 +2001,27 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 				const std::string uploadFileName = kSubImageUploadPrefixes[i] + datetimenow + ".png";
 				const std::string localPath = g_BasePath + "SubImage\\" + selectedSubImage;
 				const std::string responseFile = "temp_json_presubimage_res_" + std::to_string(i) + ".json";
-				print(("pre-post subimage[" + std::to_string(i) + "]: " + localPath).c_str());
-				http_post_image_to_file(url, localPath, uploadFileName, responseFile);
+				print("%s", ("pre-post subimage[" + std::to_string(i) + "]: " + localPath).c_str());
+				if (!http_post_image_to_file(url, localPath, uploadFileName, responseFile)) { return AbortFilter("REFERENCE_UPLOAD_FAILED", L"参照画像を送信できませんでした。SubImageのファイルとComfyUIへの接続を確認してください。"); }
 				subImageUploadFileNames[i] = uploadFileName;
 			} else {
 				subImageUploadFileNames[i] = "empty.png";
-				print(("skip pre-post subimage[" + std::to_string(i) + "]: " + kNoImageDisplayName).c_str());
+				print("%s", ("skip pre-post subimage[" + std::to_string(i) + "]: " + kNoImageDisplayName).c_str());
 			}
 		}
 
 		// 生成
 		// JSONファイルを読み込む
-		std::string prompt_original = read_file_to_string(g_BasePath + g_params.template_workflow_filename);
-		if (prompt_original.empty()) {
-			print("Aborting process.");
-			return false;
-		}
-
-		FilterPlugIn::Block outputBlock;
+// The template was checked before uploading any image.
 
 		print("Replace prompt");
 
 		// 2. 読み込んだJSON文字列内のマーカーを置換する
-		std::string prompt_modified = replace_all(prompt_original, MARKER_PROMPT, g_params.prompt);
-		prompt_modified = replace_all(prompt_modified, MARKER_NPROMPT, g_params.negative_prompt);
+		std::string prompt_modified = MaintenanceSafety::ReplaceUtf8(prompt_original, MARKER_PROMPT, MaintenanceSafety::EscapeJson(ansi_to_utf8(g_params.prompt)));
+		prompt_modified = MaintenanceSafety::ReplaceUtf8(prompt_modified, MARKER_NPROMPT, MaintenanceSafety::EscapeJson(ansi_to_utf8(g_params.negative_prompt)));
 		for (size_t i = 0; i < kNumberParameterCount; ++i) {
+			// Exporter emits quoted numeric markers; support both template forms.
+			prompt_modified = replace_all(prompt_modified, "\"" + kNumberMarkers[i] + "\"", NumberToJson(g_params.numbers[i]));
 			prompt_modified = replace_all(prompt_modified, kNumberMarkers[i], NumberToJson(g_params.numbers[i]));
 		}
 		print("Replace input image path");
@@ -1911,21 +2039,19 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 		std::string temp_image_path = queue_prompt(prompt_modified);
 
 		if (temp_image_path == "") {
-    		print("Generate error.");
-			return false;
+			return AbortFilter();
 		} 
 
 		if (!call_png_to_bmp()) {
-			print("Aborting process because PNG to BMP conversion failed.");
-			return false;
+			return AbortFilter("OUTPUT_CONVERSION_FAILED", L"応答画像を変換できませんでした。ComfyUIの出力がPNG画像であることと、画像変換設定を確認してください。");
 		}
 
 		print("Output to layer.");
 
 		ImageBuffer outputImageBuffer;
-		load_bmp_rgb_to_buffer(g_BasePath + "temp_img_res.bmp", outputImageBuffer);
-		outputBlock = read24BitBmpBlock(g_BasePath + "temp_img_res.bmp");
-        if (!outputBlock.address) print("address is error");
+		if (!LoadOutputImage(g_BasePath + "temp_img_res.bmp", width, height, outputImageBuffer)) {
+			return AbortFilter("OUTPUT_DIMENSIONS_INVALID", L"応答画像の読込に失敗したか、入力と画像サイズが違います。ワークフローが入力と同じ幅・高さを出力するよう設定してください。");
+		}
 
 		outputImageBuffer.rect.top = offsetY;
 		outputImageBuffer.rect.left = offsetX;
@@ -1955,6 +2081,12 @@ bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::strin
 	return true;
 }
 
+bool RunFilter(FilterPlugIn::Server* server, FilterPlugIn::Ptr* data, std::string mode) {
+	try { return RunFilterImpl(server, data, mode); }
+	catch (const std::exception&) {
+		return AbortFilter("PROCESSING_EXCEPTION", L"画像処理中にエラーが発生しました。入力画像のサイズ、保存先の空き容量・権限、設定を確認してください。");
+	}
+}
 
 /// @brief ブロック転送
 /// @param dst 転送先のブロック

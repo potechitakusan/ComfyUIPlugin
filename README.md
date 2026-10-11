@@ -3,6 +3,11 @@
 
 クリスタのフィルターとして動作する画像生成プラグインです。ComfyUI経由です。
 
+v0.6.0では、Generate／Nano Banana Generateの操作性とエラー処理を改善しました。<br>
+Setting変更時のPrompt保持と既定Prompt読込の切替、参照画像の初期値 `(no image)` に対応しました。<br>
+16px／32px単位の任意の領域調整を追加し、除外した右端・下端は元画像のまま保持します。<br>
+通信・出力のエラー処理、原因別の案内、空subfolderからの画像取得を改善しました。<br>
+
 
 ## 注意
 
@@ -241,7 +246,7 @@ NanoBananaなど有料のAPIを利用する場合のみ必須です。ローカ�
 
 ・macOSには対応していますか？
 
-macOS 向けのビルド・インストール手順を `forMac/README.md` に用意しています。ただし実機での動作確認はまだ完了していないため、現時点では試験的な対応です。
+macOS 向けのビルドは `forMac/build.sh`、インストールは `forMac/install.sh` を利用します。ただし実機での動作確認はまだ完了していないため、現時点では試験的な対応です。
 
 ・フィルタ実行したらなんか画面がチカチカします。あと動作中に画面クリックすると「応答を待ちますか？」みたいな画面が出ます。
 
@@ -281,8 +286,8 @@ UserSetting.ini の修正後は、CLIP STUDIO PAINT EX を一度閉じてから�
 
 ・プロンプトの動きがいまいちおかしい気がします。
 
-CLIP STUDIO PAINT EX の仕様で、Setting: を変えても画面表示はPromptが更新されません。
-内部では `ComfyUIPlugin.ini` の既定値、または、 `UserSetting.ini` の上書きを適用した prompt の値が設定されています。
+v0.6.0では、Setting: を変えたときもPromptと数値を画面表示と同期します。
+Promptを保持するか、`ComfyUIPlugin.ini`／`UserSetting.ini` の既定Promptを読み込むかを選べます。
 どのような内容がComfyUIに渡されているかは、ComfyUIPluginのフォルダの temp_xxx.xxx ファイルをのぞいてみてください。
 
 ・ComfyUIのinputフォルダの画像増えまくってない？
@@ -337,7 +342,7 @@ v0.5.0から可能です。
 ・実装が気に入りません。ビルドしなおすには？
 
 ごめんて。<br>
-ビルドは「build.bat」を参照してください。ComfyUIPlugin.sln がビルドできればcpmファイルが更新されるので、ComfyUIPluginのフォルダに上書きしてください。
+ビルドは「src/build.bat」を参照してください。両フィルターのcpmファイルが従来のComfyUIPluginフォルダへ出力されます。ビルド前にCLIP STUDIO PAINT EXを終了してください。
 
 ・画像変換にPythonは必要ですか？
 
