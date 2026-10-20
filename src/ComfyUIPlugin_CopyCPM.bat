@@ -36,6 +36,9 @@ for %%F in (
     copy /Y "%SCRIPT_DIR%%%~F" "%APP_DIR%\" >nul
 )
 
+for %%F in ("%SCRIPT_DIR%template_*.json") do (
+    if exist "%%~fF" copy /Y "%%~fF" "%APP_DIR%\" >nul
+)
 if exist "%SCRIPT_DIR%SubImage\*" xcopy /E /I /Y "%SCRIPT_DIR%SubImage" "%APP_DIR%\SubImage" >nul
 if exist "%APP_DIR%\UserSetting.ini" (
     echo Existing UserSetting.ini was kept.

@@ -121,6 +121,10 @@ ditto "$SOURCE/ComfyUINanoBananaPlugin.cpm" "$DESTINATION/ComfyUINanoBananaPlugi
 
 echo "設定を上書きしています..."
 cp -f "$SOURCE/ComfyUIPlugin.ini" "$DESTINATION/ComfyUIPlugin.ini"
+for template in "$SOURCE"/template_*.json; do
+    [ -f "$template" ] || continue
+    cp -f "$template" "$DESTINATION/"
+done
 
 if [ -f "$DESTINATION/UserSetting.ini" ]; then
     echo "UserSetting.ini は既存のファイルを保持します。"
