@@ -1,6 +1,6 @@
 {
-  "last_node_id": 45,
-  "last_link_id": 37,
+  "last_node_id": 55,
+  "last_link_id": 41,
   "nodes": [
     {
       "id": 1,
@@ -276,6 +276,14 @@
           "name": "images.image_1",
           "type": "IMAGE",
           "link": 7
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 39
         }
       ],
       "outputs": [
@@ -298,7 +306,7 @@
         "Node name for S&R": "PH3ImageConditioning"
       },
       "widgets_values": [
-        "Turn <Picture 1> into a black-and-white Japanese manga illustration of an adult woman with a chin-length bob, a plain knee-length dress with short sleeves, and low-heeled shoes. Keep the high camera angle, full-body framing, lowered gaze, arm positions, and bent raised wrist. Use clean ink contours and fine hatching on a plain light background. Remove the mannequin seams and orange guide marks.",
+        "",
         768,
         1024
       ]
@@ -834,12 +842,20 @@
       "flags": {},
       "order": 20,
       "mode": 0,
-      "title": "Prompt",
+      "title": "Encode Krea 2 instructions",
       "inputs": [
         {
           "name": "clip",
           "type": "CLIP",
           "link": 23
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 41
         }
       ],
       "outputs": [
@@ -856,7 +872,7 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "Full-body monochrome manga ink drawing of an adult woman with a chin-length bob, a plain knee-length dress with short sleeves, and low-heeled shoes. Keep the high-angle framing, lowered gaze, raised arm, and bent wrist. Clean contours, fine hatching, and a plain light background."
+        ""
       ]
     },
     {
@@ -1161,6 +1177,125 @@
         "krea2_darkbrush.safetensors",
         1.0
       ]
+    },
+    {
+      "id": 53,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        30,
+        -180
+      ],
+      "size": [
+        420,
+        162
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "title": "Character description (P-H3 and Krea 2)",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            38,
+            40
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "An adult woman with a chin-length bob, a plain knee-length dress with short sleeves, and low-heeled shoes."
+      ]
+    },
+    {
+      "id": 54,
+      "type": "StringConcatenate",
+      "pos": [
+        875,
+        -180
+      ],
+      "size": [
+        420,
+        162
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "title": "P-H3 pose and character instructions",
+      "inputs": [
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "widget": {
+            "name": "string_b"
+          },
+          "link": 38
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "Edit <Picture 1> into a black-and-white manga illustration. Preserve the source pose, gaze, hand positions, camera angle, and framing. Use clean inks and a plain light background. Remove the mannequin seams and guide marks. Character description:",
+        "",
+        "\n\n"
+      ]
+    },
+    {
+      "id": 55,
+      "type": "StringConcatenate",
+      "pos": [
+        3110,
+        -180
+      ],
+      "size": [
+        420,
+        162
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "title": "Krea 2 finish and character instructions",
+      "inputs": [
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "widget": {
+            "name": "string_b"
+          },
+          "link": 40
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            41
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "Refine the linework and hatching of the black-and-white manga illustration. Preserve the original pose, silhouette, framing, and light background. Character description:",
+        "",
+        "\n\n"
+      ]
     }
   ],
   "links": [
@@ -1459,6 +1594,38 @@
       21,
       0,
       "MODEL"
+    ],
+    [
+      38,
+      53,
+      0,
+      54,
+      0,
+      "STRING"
+    ],
+    [
+      39,
+      54,
+      0,
+      35,
+      5,
+      "STRING"
+    ],
+    [
+      40,
+      53,
+      0,
+      55,
+      0,
+      "STRING"
+    ],
+    [
+      41,
+      55,
+      0,
+      5,
+      1,
+      "STRING"
     ]
   ],
   "groups": [],

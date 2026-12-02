@@ -40,7 +40,10 @@
   },
   "5": {
     "inputs": {
-      "text": "###input1###",
+      "text": [
+        "55",
+        0
+      ],
       "clip": [
         "3",
         0
@@ -48,7 +51,7 @@
     },
     "class_type": "CLIPTextEncode",
     "_meta": {
-      "title": "Prompt"
+      "title": "Encode Krea 2 instructions"
     }
   },
   "6": {
@@ -218,7 +221,10 @@
   },
   "35": {
     "inputs": {
-      "prompt": "Turn the two overlapping mannequins in <Picture 1> into two adults in a black-and-white manga panel. Keep the high camera angle, full figures, separate faces, and their front-to-back positions. The woman at front left wears a plain light knee-length dress with short sleeves and flats, and has a chin-length bob. The man at rear right wears a dark business suit, a white dress shirt, and a simple tie. Keep his raised arm extending diagonally to the right and her arm crossing in front of his torso. Preserve which person each visible hand belongs to. Use clean inks and fine hatching on a light background. Remove the orange guide marks.",
+      "prompt": [
+        "54",
+        0
+      ],
       "width": [
         "45",
         0
@@ -392,6 +398,43 @@
     "class_type": "GetImageSize",
     "_meta": {
       "title": "P-H3 edit dimensions"
+    }
+  },
+  "53": {
+    "inputs": {
+      "value": "###input1###"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Character description (P-H3 and Krea 2)"
+    }
+  },
+  "54": {
+    "inputs": {
+      "string_a": "Edit <Picture 1> into a black-and-white manga illustration of two distinct characters. Preserve each person's position in the frame, their poses, the overlapping limbs, and which person each visible hand belongs to. Match the character descriptions to their positions. Use clean inks and a plain light background. Remove the mannequin seams and guide marks. Character descriptions:",
+      "string_b": [
+        "53",
+        0
+      ],
+      "delimiter": "\n\n"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "P-H3 pose and character instructions"
+    }
+  },
+  "55": {
+    "inputs": {
+      "string_a": "Refine the linework and hatching of the black-and-white manga illustration. Preserve both characters, their relative positions, and the visible limb overlaps. Match the character descriptions to their positions. Character descriptions:",
+      "string_b": [
+        "53",
+        0
+      ],
+      "delimiter": "\n\n"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Krea 2 finish and character instructions"
     }
   }
 }

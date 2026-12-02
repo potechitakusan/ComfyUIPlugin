@@ -40,7 +40,10 @@
   },
   "5": {
     "inputs": {
-      "text": "###input1###",
+      "text": [
+        "55",
+        0
+      ],
       "clip": [
         "3",
         0
@@ -48,7 +51,7 @@
     },
     "class_type": "CLIPTextEncode",
     "_meta": {
-      "title": "Prompt"
+      "title": "Encode Krea 2 instructions"
     }
   },
   "6": {
@@ -297,7 +300,10 @@
   },
   "35": {
     "inputs": {
-      "prompt": "Turn <Picture 1> into a black-and-white Japanese manga illustration of an adult woman with a chin-length bob, a plain knee-length dress with short sleeves, and low-heeled shoes. Keep the high camera angle, full-body framing, lowered gaze, arm positions, and bent raised wrist. Use clean ink contours and fine hatching on a plain light background. Remove the mannequin seams and orange guide marks.",
+      "prompt": [
+        "54",
+        0
+      ],
       "width": [
         "45",
         0
@@ -528,6 +534,43 @@
     "class_type": "Krea2ControlApply",
     "_meta": {
       "title": "Apply depth control"
+    }
+  },
+  "53": {
+    "inputs": {
+      "value": "###input1###"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Character description (P-H3 and Krea 2)"
+    }
+  },
+  "54": {
+    "inputs": {
+      "string_a": "Edit <Picture 1> into a black-and-white manga illustration. Preserve the source pose, gaze, hand positions, camera angle, and framing. Use clean inks and a plain light background. Remove the mannequin seams and guide marks. Character description:",
+      "string_b": [
+        "53",
+        0
+      ],
+      "delimiter": "\n\n"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "P-H3 pose and character instructions"
+    }
+  },
+  "55": {
+    "inputs": {
+      "string_a": "Refine the linework and hatching of the black-and-white manga illustration. Preserve the original pose, silhouette, framing, and light background. Character description:",
+      "string_b": [
+        "53",
+        0
+      ],
+      "delimiter": "\n\n"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Krea 2 finish and character instructions"
     }
   }
 }

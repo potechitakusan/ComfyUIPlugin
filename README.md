@@ -88,7 +88,11 @@ empty.png  ※サブ画像を送信しないテンプレートのプレースホ
 
 有料のサンプルの利用条件は、ComfyUIのガイドを参照してください。 [ComfyUIのユーザー設定](https://docs.comfy.org/interface/user)
 
-P-H3 → Krea 2の3件も、共通のキャンバス用サンプル `temp_img_req_yyyyMMddhhmmss.png` を初期値に使います。クリスタの3Dデッサン人形の構図で試す場合は、ラスタライズした画像を Load Image で選びます。絵柄LoRAはバイパス済みで、Krea 2のDenoise初期値は `0.35` です。二人用は、P-H3の編集指示とKrea 2のプロンプトの両方に、人物の位置と外見を指定しています。別の二人に使う場合は、P-H3ノードの指示も画面で編集してから再書き出ししてください。
+P-H3 → Krea 2の3件も、共通のキャンバス用サンプル `temp_img_req_yyyyMMddhhmmss.png` を初期値に使います。クリスタの3Dデッサン人形の構図で試す場合は、ラスタライズした画像を Load Image で選びます。絵柄LoRAはバイパス済みで、Krea 2のDenoise初期値は `0.35` です。
+
+人物を変えるには、ComfyUIでは `Character description (P-H3 and Krea 2)`、クリスタでは Generate の `Prompt` を編集します。同じ人物指定がP-H3とKrea 2の両方に届きます。二人用では `Front left: ... Rear right: ...` のように、画面内の位置と人物の外見を組にして書きます。
+
+この3件をCCP API Exporterで再書き出しする場合は、`Prompt` に `Character description (P-H3 and Krea 2)` を指定します。
 
 - `models/diffusion_models` に `p-image-oss_w4a8.safetensors` と `krea2_turbo_fp8_scaled.safetensors` を置きます。
 - `models/text_encoders` に `p-image-oss_text_encoder_w4a8.safetensors` と `qwen3vl_4b_fp8_scaled.safetensors` を置きます。
