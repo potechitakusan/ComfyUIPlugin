@@ -73,33 +73,37 @@ empty.png  ※サブ画像を送信しないテンプレートのプレースホ
 
 ### ComfyUIの動作確認
 
-examplesフォルダにある以下のファイルをComfyUIの画面にドラッグ＆ドロップして開き、動作することを確認してください。
+`examples` 直下の JSON をComfyUIの画面にドラッグ＆ドロップします。リリースの `input/*.png` を ComfyUI の `input` フォルダへコピーすると、サンプルに設定済みの画像で試せます。Load Image で手元の画像にも差し替えられます。
 
-NanoBananaサンプル：ccp_api_google_gemini_image.json<br>
-NanoBanana Proサンプル：ccp_api_google_gemini_image_pro.json、ccp_api_google_gemini_image_pro_8inputs.json<br>
-Seedreamサンプル：ccp_api_bytedance_seedream5.json<br>
-Qwen Image Edit サンプル：ccp_qwen_image_edit_2511.json、ccp_Masked_Qwen_Image_Edit_2511.json<br>
-Flux Kontext Devサンプル：ccp_flux_kontext_dev.json<br>
+| サンプル | ワークフロー | 実行に必要なもの |
+| --- | --- | --- |
+| P-H3 → Krea 2、単体のポーズ保持 | `ccp_ph3_krea2_preserve.json` | P-Image-OSSとKrea 2 Turbo |
+| P-H3 → Krea 2、深度でポーズ保持 | `ccp_ph3_krea2_depth_control.json` | 上記に加え、Depth Anything 3 SmallとKrea 2深度ControlNet |
+| P-H3 → Krea 2、二人が重なるポーズ | `ccp_ph3_krea2_two_figures.json` | P-Image-OSSとKrea 2 Turbo |
+| Qwen Image Edit 2511 | `ccp_qwen_image_edit_2511.json` | Qwen 2511 GGUF、Lightning LoRA、ComfyUI-GGUF、comfyui_controlnet_aux |
+| Masked Qwen Image Edit 2511 | `ccp_Masked_Qwen_Image_Edit_2511.json` | Qwen 2511 FP8、Lightning LoRA、LanPaint、RealESRGAN |
+| FLUX.1 Kontext Dev | `ccp_flux_kontext_dev.json` | Kontext FP8、CLIP-L、T5-XXL、FLUX VAE |
+| Nano Banana、Nano Banana Pro | `ccp_api_google_gemini_image.json`、`ccp_api_google_gemini_image_pro.json`、`ccp_api_google_gemini_image_pro_8inputs.json` | ComfyUI Partner Nodes（有料） |
+| Seedream 5 Pro、4入力 | `ccp_api_bytedance_seedream5.json` | Seedream Imageノード（`ByteDanceSeedreamNodeV3`）、ComfyUI Partner Nodes（有料） |
 
-NanoBananaは有料のAPIを呼び出すため、設定 >> ユーザー の画面にてユーザー登録してください。
-クレジットも登録しておきましょう。5$くらいあればしばらく遊べます。
-また、APIキーが必要になりますので、[こちら](https://docs.comfy.org/interface/user#no-api-key%2C-apply-for-an-api-key-first)を参照してAPIキーを取得してください。（パスワードと同等のため、扱いには注意してください）
+有料のサンプルの利用条件は、ComfyUIのガイドを参照してください。 [ComfyUIのユーザー設定](https://docs.comfy.org/interface/user)
 
-NanoBananaのプロンプトの例は以下です。ワークフロー内の「###input1###」を置き換えます。
+P-H3 → Krea 2の3件も、共通のキャンバス用サンプル `temp_img_req_yyyyMMddhhmmss.png` を初期値に使います。クリスタの3Dデッサン人形の構図で試す場合は、ラスタライズした画像を Load Image で選びます。絵柄LoRAはバイパス済みで、Krea 2のDenoise初期値は `0.35` です。二人用は、P-H3の編集指示とKrea 2のプロンプトの両方に、人物の位置と外見を指定しています。別の二人に使う場合は、P-H3ノードの指示も画面で編集してから再書き出ししてください。
 
-    2枚目の画像のキャラクターを1枚目のポーズに変更（画像の体の模様は無視）してください。アングルや画角は1枚目を保ってください。
+- `models/diffusion_models` に `p-image-oss_w4a8.safetensors` と `krea2_turbo_fp8_scaled.safetensors` を置きます。
+- `models/text_encoders` に `p-image-oss_text_encoder_w4a8.safetensors` と `qwen3vl_4b_fp8_scaled.safetensors` を置きます。
+- `models/vae` に `p-image-oss_vae_int8_convrot.safetensors` と `qwen_image_vae.safetensors` を置きます。 [P-Image-OSSの重み](https://huggingface.co/PrunaAI/P-Image-OSS-Comfy) · [Krea 2の重み](https://huggingface.co/Comfy-Org/Krea-2)
+- 深度版は `models/geometry_estimation` に `depth_anything_3_small.safetensors`、`models/loras` に `depth-control-lora.safetensors` を置き、専用カスタムノードを導入します。 [Depth Anything 3](https://huggingface.co/Comfy-Org/Depth-Anything-3) · [深度ControlNetの重み](https://huggingface.co/Patil/Krea-2-depth-controlnet) · [カスタムノード](https://github.com/facok/comfyui-krea2-controlnet)
 
-QwenImage、FluxKontextDevはそれぞれモデルのダウンロードが必要です。必要に応じてカスタムノードもインストールしてください。
+Masked Qwen はPNGの透明部分を編集します。ComfyUIでは、Load Image の Mask Editor で編集範囲を塗って保存してから実行します。透明部分のあるPNGも使えます。クリスタから使う場合はキャンバスで範囲を選択し、Generate の「選択範囲の外接矩形をマスクにしてレイヤー全体を送信」をオンにします。
 
-QwenImageのプロンプトの例は以下です。ワークフロー内の「###input1###」を置き換えます。
+FLUX.1 Kontext Dev のサンプルは `flux1-dev-kontext_fp8_scaled.safetensors` と `t5xxl_fp8_e4m3fn_scaled.safetensors` を使います。 [FLUX.1 Kontext Dev の重み](https://huggingface.co/Comfy-Org/Flux-1-Kontext-Dev)
 
-    Keep Picture 2 character the same and change pose that Picture 1. White background.
+### サンプルのテンプレートをプラグインから使う
 
-FluxKontextDevのプロンプトの例は以下です。ワークフロー内の「###input1###」を置き換えます。
+`examples/template/template_*.json` は上表のプラグイン用API JSONです。Windowsの配布物には `examples/template` が入っています。macOSで `release.sh` から作った配布物を使う場合は、インストール前にリポジトリの `examples/template` を配布物の `examples` 直下にコピーします。インストーラーがそこからプラグインのフォルダへコピーします。
 
-    line art.
-
-サンプルをプラグインから使うには、後述の ComfyUI CCP API Exporter で API JSON を出力します。Picture 1 は ``temp_img_req_yyyyMMddhhmmss.png``、Picture 2〜4 は順に ``temp_subimg_req_yyyyMMddhhmmss.png``、``temp_subimg2_req_yyyyMMddhhmmss.png``、``temp_subimg3_req_yyyyMMddhhmmss.png``、Prompt は ``###input1###``、Negative Prompt は ``###input2###`` を指定してください。
+手動で追加する場合は、プラグインのフォルダにJSONをコピーして `ComfyUIPlugin.ini` の対応する設定を入れ、クリスタの Generate から選びます。サブ画像のあるテンプレートでは、クリスタの画面で必要な参照を指定してください。Picture 5〜8を使うNano Banana Proの8入力版は、Nano Banana Generateで開きます。
 
 ### ComfyUI CCP API Exporter（推奨）
 
@@ -130,7 +134,7 @@ ComfyUIPluginのフォルダの `UserSetting.ini` を開き、`[COMMON]` セク�
     api_key = "comfyui-xxxx"
 
 http://127.0.0.1:8188 の部分は、ComfyUIを起動して開いたブラウザのURLを入力してください。
-comfyui-xxxx の部分は、先ほど入手したAPIキーを入力してください。
+comfyui-xxxx の部分は、ComfyUIで発行したAPIキーを入力してください。
 
 `ComfyUIPlugin.ini` は配布時の既定値が記載されており、アップデート時に上書きされます。個別の調整やプリセット追加は `UserSetting.ini` に記載してください。
 

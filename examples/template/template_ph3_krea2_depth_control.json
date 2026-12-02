@@ -1,0 +1,533 @@
+{
+  "1": {
+    "inputs": {
+      "image": "temp_img_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "CSP 3D underdrawing"
+    }
+  },
+  "2": {
+    "inputs": {
+      "unet_name": "krea2_turbo_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Krea 2 Turbo FP8"
+    }
+  },
+  "3": {
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Krea 2 text encoder"
+    }
+  },
+  "4": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Qwen Image VAE"
+    }
+  },
+  "5": {
+    "inputs": {
+      "text": "###input1###",
+      "clip": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Prompt"
+    }
+  },
+  "6": {
+    "inputs": {
+      "conditioning": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Zero conditioning"
+    }
+  },
+  "7": {
+    "inputs": {
+      "pixels": [
+        "43",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Img2img source latent"
+    }
+  },
+  "8": {
+    "inputs": {
+      "model_name": "depth_anything_3_small.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "LoadDA3Model",
+    "_meta": {
+      "title": "Depth Anything 3 Small"
+    }
+  },
+  "9": {
+    "inputs": {
+      "resolution": 504,
+      "resize_method": "upper_bound_resize",
+      "mode": "mono",
+      "da3_model": [
+        "8",
+        0
+      ],
+      "image": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "DA3Inference",
+    "_meta": {
+      "title": "Estimate source depth"
+    }
+  },
+  "10": {
+    "inputs": {
+      "output": "depth",
+      "output.normalization": "v2_style",
+      "output.apply_sky_clip": false,
+      "da3_geometry": [
+        "9",
+        0
+      ]
+    },
+    "class_type": "DA3Render",
+    "_meta": {
+      "title": "Grayscale depth"
+    }
+  },
+  "17": {
+    "inputs": {
+      "seed": 421207,
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": "###num2###",
+      "model": [
+        "52",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "Denoise 0.50"
+    }
+  },
+  "18": {
+    "inputs": {
+      "samples": [
+        "17",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decode"
+    }
+  },
+  "19": {
+    "inputs": {
+      "filename_prefix": "CCP_ComfyUI_PLUGIN\\CCPImage",
+      "images": [
+        "26",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save image"
+    }
+  },
+  "20": {
+    "inputs": {
+      "filename_prefix": "ph3-krea2/02-depth/depth",
+      "images": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save image"
+    }
+  },
+  "22": {
+    "inputs": {
+      "upscale_method": "bilinear",
+      "width": [
+        "24",
+        0
+      ],
+      "height": [
+        "24",
+        1
+      ],
+      "crop": "disabled",
+      "image": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Match canvas dimensions"
+    }
+  },
+  "24": {
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "CSP canvas dimensions"
+    }
+  },
+  "26": {
+    "inputs": {
+      "upscale_method": "bilinear",
+      "width": [
+        "24",
+        0
+      ],
+      "height": [
+        "24",
+        1
+      ],
+      "crop": "disabled",
+      "image": [
+        "18",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Match canvas dimensions"
+    }
+  },
+  "31": {
+    "inputs": {
+      "unet_name": "p-image-oss_w4a8.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "P-Image-OSS W4A8"
+    }
+  },
+  "32": {
+    "inputs": {
+      "shift_video": 1,
+      "shift_audio": 1,
+      "model": [
+        "31",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": {
+      "title": "P-H3 timestep shifts"
+    }
+  },
+  "33": {
+    "inputs": {
+      "clip_name": "p-image-oss_text_encoder_w4a8.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "P-H3 text and vision encoder"
+    }
+  },
+  "34": {
+    "inputs": {
+      "vae_name": "p-image-oss_vae_int8_convrot.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "P-H3 VAE"
+    }
+  },
+  "35": {
+    "inputs": {
+      "prompt": "Turn <Picture 1> into a black-and-white Japanese manga illustration of an adult woman with a chin-length bob, a plain knee-length dress with short sleeves, and low-heeled shoes. Keep the high camera angle, full-body framing, lowered gaze, arm positions, and bent raised wrist. Use clean ink contours and fine hatching on a plain light background. Remove the mannequin seams and orange guide marks.",
+      "width": [
+        "45",
+        0
+      ],
+      "height": [
+        "45",
+        1
+      ],
+      "clip": [
+        "33",
+        0
+      ],
+      "vae": [
+        "34",
+        0
+      ],
+      "images.image_1": [
+        "42",
+        0
+      ]
+    },
+    "class_type": "PH3ImageConditioning",
+    "_meta": {
+      "title": "Edit the 3D rendering"
+    }
+  },
+  "36": {
+    "inputs": {
+      "model": [
+        "32",
+        0
+      ],
+      "conditioning": [
+        "35",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "P-H3 guidance"
+    }
+  },
+  "37": {
+    "inputs": {
+      "sigmas": "1.0, 0.984753, 0.967905, 0.951688, 0.925372, 0.881923, 0.810083, 0.528718, 0.0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "P-H3 eight-step schedule"
+    }
+  },
+  "38": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "P-H3 sampler"
+    }
+  },
+  "39": {
+    "inputs": {
+      "noise_seed": 421207
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "P-H3 seed"
+    }
+  },
+  "40": {
+    "inputs": {
+      "noise": [
+        "39",
+        0
+      ],
+      "guider": [
+        "36",
+        0
+      ],
+      "sampler": [
+        "38",
+        0
+      ],
+      "sigmas": [
+        "37",
+        0
+      ],
+      "latent_image": [
+        "35",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "P-H3 image edit"
+    }
+  },
+  "41": {
+    "inputs": {
+      "samples": [
+        "40",
+        0
+      ],
+      "vae": [
+        "34",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decode P-H3 image"
+    }
+  },
+  "42": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 0.786432,
+      "resolution_steps": 32,
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Fit the P-H3 test resolution"
+    }
+  },
+  "43": {
+    "inputs": {
+      "upscale_method": "bilinear",
+      "width": [
+        "24",
+        0
+      ],
+      "height": [
+        "24",
+        1
+      ],
+      "crop": "disabled",
+      "image": [
+        "41",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Match canvas dimensions"
+    }
+  },
+  "44": {
+    "inputs": {
+      "filename_prefix": "ph3-krea2/01-PH3/PH3",
+      "images": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save image"
+    }
+  },
+  "45": {
+    "inputs": {
+      "image": [
+        "42",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "P-H3 edit dimensions"
+    }
+  },
+  "50": {
+    "inputs": {
+      "lora_name": "depth-control-lora.safetensors",
+      "strength": 1,
+      "model": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "Krea2ControlLoRALoader",
+    "_meta": {
+      "title": "Krea 2 depth Control LoRA"
+    }
+  },
+  "51": {
+    "inputs": {
+      "resize": "match_latent_size",
+      "upscale_method": "lanczos",
+      "crop": "disabled",
+      "channel_mode": "grayscale",
+      "normalize": "per_image_minmax",
+      "invert": false,
+      "batch_mode": "independent_images",
+      "control_image": [
+        "10",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "latent": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "Krea2ControlImageEncode",
+    "_meta": {
+      "title": "Encode the depth control image"
+    }
+  },
+  "52": {
+    "inputs": {
+      "model": [
+        "50",
+        0
+      ],
+      "control_latent": [
+        "51",
+        0
+      ]
+    },
+    "class_type": "Krea2ControlApply",
+    "_meta": {
+      "title": "Apply depth control"
+    }
+  }
+}

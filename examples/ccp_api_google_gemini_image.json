@@ -457,7 +457,7 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "temp_subimg2_req_yyyyMMddhhmmss.png",
+        "temp_subimg_req_yyyyMMddhhmmss.png",
         "image"
       ]
     },
@@ -944,7 +944,7 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "###input1###"
+        "Keep the framing and turn the canvas into clean comic-book line art."
       ]
     }
   ],

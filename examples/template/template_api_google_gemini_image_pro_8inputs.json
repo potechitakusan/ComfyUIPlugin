@@ -1,0 +1,350 @@
+{
+  "4": {
+    "inputs": {
+      "source": [
+        "50",
+        1
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "プレビュー任意",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "10": {
+    "inputs": {
+      "image1": [
+        "47",
+        0
+      ],
+      "image2": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "画像バッチ",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "11": {
+    "inputs": {
+      "image": "temp_img_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "画像を読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "12": {
+    "inputs": {
+      "image": "temp_subimg_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "画像を読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "30": {
+    "inputs": {
+      "filename_prefix": "CCP_ComfyUI_PLUGIN\\CCPImage",
+      "images": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "画像を保存",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "37": {
+    "inputs": {
+      "images": [
+        "46",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "画像プレビュー",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.64"
+    }
+  },
+  "38": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "68",
+        0
+      ],
+      "resize_type.height": [
+        "68",
+        1
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "nearest-exact",
+      "input": [
+        "50",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "画像/マスクのリサイズ",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "39": {
+    "inputs": {
+      "image": "temp_subimg2_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "画像を読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "40": {
+    "inputs": {
+      "image": "temp_subimg3_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Picture 4 (optional)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "45": {
+    "inputs": {
+      "image1": [
+        "39",
+        0
+      ],
+      "image2": [
+        "40",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "画像バッチ",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "46": {
+    "inputs": {
+      "image1": [
+        "66",
+        0
+      ],
+      "image2": [
+        "65",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "画像バッチ",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "47": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "画像を総ピクセルにスケール",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.68"
+    }
+  },
+  "50": {
+    "inputs": {
+      "prompt": [
+        "70",
+        0
+      ],
+      "model": "gemini-3-pro-image-preview",
+      "seed": 537816612783137,
+      "aspect_ratio": "auto",
+      "resolution": "1K",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "46",
+        0
+      ]
+    },
+    "class_type": "GeminiImage2Node",
+    "_meta": {
+      "title": "Nano Banana Pro（Google Gemini Image）",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.71"
+    }
+  },
+  "51": {
+    "inputs": {
+      "image": "temp_subimg4_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Picture 5 (optional)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "52": {
+    "inputs": {
+      "image": "temp_subimg5_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Picture 6 (optional)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "57": {
+    "inputs": {
+      "image1": [
+        "51",
+        0
+      ],
+      "image2": [
+        "52",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "画像バッチ",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "58": {
+    "inputs": {
+      "image": "temp_subimg6_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Picture 7 (optional)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "59": {
+    "inputs": {
+      "image": "temp_subimg7_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Picture 8 (optional)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "64": {
+    "inputs": {
+      "image1": [
+        "58",
+        0
+      ],
+      "image2": [
+        "59",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "画像バッチ",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "65": {
+    "inputs": {
+      "image1": [
+        "57",
+        0
+      ],
+      "image2": [
+        "64",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "画像バッチ",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "66": {
+    "inputs": {
+      "image1": [
+        "10",
+        0
+      ],
+      "image2": [
+        "45",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "画像バッチ",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "68": {
+    "inputs": {
+      "image": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "画像サイズ取得",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.64"
+    }
+  },
+  "70": {
+    "inputs": {
+      "value": "###input1###"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "文字列（複数行）",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  }
+}

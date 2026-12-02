@@ -1546,7 +1546,7 @@
         "Node name for S&R": "SaveImage"
       },
       "widgets_values": [
-        "InPaint\\ComfyUI"
+        "CLIPSTUDIO_ComfyUI_PLUGIN/CCPImage"
       ]
     },
     {
@@ -1903,7 +1903,7 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "anger face"
+        "Replace the contents of the masked area with a red flower."
       ]
     },
     {
@@ -1955,8 +1955,7 @@
             "image": true,
             "upload": true
           }
-        },
-        "image": "clipspace/clipspace-painted-masked-1784384962804.png [input]"
+        }
       },
       "widgets_values": [
         "temp_img_req_yyyyMMddhhmmss.png",

@@ -296,7 +296,7 @@
       },
       "widgets_values": [
         "clip_l.safetensors",
-        "flan-t5-xxl_TE-only_FP32.safetensors",
+        "t5xxl_fp8_e4m3fn_scaled.safetensors",
         "flux",
         "default"
       ]
@@ -380,7 +380,7 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "###input1###"
+        "Keep the framing and turn the canvas into clean comic-book line art."
       ]
     },
     {

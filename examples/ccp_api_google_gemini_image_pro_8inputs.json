@@ -414,9 +414,10 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "temp_subimg3_req_yyyyMMddhhmmss.png",
+        "empty.png",
         "image"
-      ]
+      ],
+      "title": "Picture 4 (optional)"
     },
     {
       "id": 51,
@@ -453,9 +454,10 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "temp_subimg4_req_yyyyMMddhhmmss.png",
+        "empty.png",
         "image"
-      ]
+      ],
+      "title": "Picture 5 (optional)"
     },
     {
       "id": 52,
@@ -492,9 +494,10 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "temp_subimg5_req_yyyyMMddhhmmss.png",
+        "empty.png",
         "image"
-      ]
+      ],
+      "title": "Picture 6 (optional)"
     },
     {
       "id": 67,
@@ -779,9 +782,10 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "temp_subimg7_req_yyyyMMddhhmmss.png",
+        "empty.png",
         "image"
-      ]
+      ],
+      "title": "Picture 8 (optional)"
     },
     {
       "id": 58,
@@ -818,9 +822,10 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "temp_subimg6_req_yyyyMMddhhmmss.png",
+        "empty.png",
         "image"
-      ]
+      ],
+      "title": "Picture 7 (optional)"
     },
     {
       "id": 64,
@@ -1098,7 +1103,7 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "###input1###"
+        "Keep the framing and turn the canvas into clean comic-book line art."
       ]
     },
     {

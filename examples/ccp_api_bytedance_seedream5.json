@@ -201,9 +201,10 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "temp_subimg3_req_yyyyMMddhhmmss.png",
+        "empty.png",
         "image"
-      ]
+      ],
+      "title": "Picture 4 (optional)"
     },
     {
       "id": 17,
@@ -590,12 +591,12 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "###input1###"
+        "Keep the framing and turn the canvas into clean comic-book line art."
       ]
     },
     {
       "id": 30,
-      "type": "ByteDanceSeedreamNodeV2",
+      "type": "ByteDanceSeedreamNodeV3",
       "pos": [
         2102.1265013161387,
         364.9765979330549
@@ -660,14 +661,15 @@
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.28.0",
-        "Node name for S&R": "ByteDanceSeedreamNodeV2"
+        "Node name for S&R": "ByteDanceSeedreamNodeV3"
       },
       "widgets_values": [
-        "Convert the entire collage into a cohesive, realistic interior design photo of a cozy living room. Render the sketched bay window area on the left into a real window filled with potted plants, including Swiss cheese plants and a fiddle-leaf fig, with a lush forest view outside. Transform the sketched snake plant in the bottom-left into a real potted snake plant. Blend the elements seamlessly under warm, natural afternoon sunlight.",
+        "Keep the framing and turn the canvas into clean comic-book line art.",
         "seedream 5.0 pro",
         "(1K) 1024x1024 (1:1)",
         2048,
         2048,
+        "standard",
         395770777,
         "randomize",
         false,

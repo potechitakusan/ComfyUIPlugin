@@ -1,0 +1,1468 @@
+{
+  "last_node_id": 45,
+  "last_link_id": 37,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        30,
+        40
+      ],
+      "size": [
+        330,
+        435
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "CSP 3D underdrawing",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            17
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "temp_img_req_yyyyMMddhhmmss.png",
+        "image"
+      ]
+    },
+    {
+      "id": 24,
+      "type": "GetImageSize",
+      "pos": [
+        420,
+        570
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "title": "CSP canvas dimensions",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            19,
+            34
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            20,
+            35
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 31,
+      "type": "UNETLoader",
+      "pos": [
+        30,
+        540
+      ],
+      "size": [
+        330,
+        100
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "title": "P-Image-OSS W4A8",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "p-image-oss_w4a8.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 32,
+      "type": "MiniMaxH3SigmaShift",
+      "pos": [
+        420,
+        760
+      ],
+      "size": [
+        330,
+        95
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "title": "P-H3 timestep shifts",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3SigmaShift"
+      },
+      "widgets_values": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": 33,
+      "type": "CLIPLoader",
+      "pos": [
+        30,
+        690
+      ],
+      "size": [
+        330,
+        130
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "title": "P-H3 text and vision encoder",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "p-image-oss_text_encoder_w4a8.safetensors",
+        "minimax",
+        "default"
+      ]
+    },
+    {
+      "id": 34,
+      "type": "VAELoader",
+      "pos": [
+        30,
+        870
+      ],
+      "size": [
+        330,
+        65
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "title": "P-H3 VAE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            4,
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "p-image-oss_vae_int8_convrot.safetensors"
+      ]
+    },
+    {
+      "id": 35,
+      "type": "PH3ImageConditioning",
+      "pos": [
+        875,
+        40
+      ],
+      "size": [
+        410,
+        240
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "title": "Edit the 3D rendering",
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 4
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 5,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 6,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "images.image_1",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PH3ImageConditioning"
+      },
+      "widgets_values": [
+        "Turn the two overlapping mannequins in <Picture 1> into two adults in a black-and-white manga panel. Keep the high camera angle, full figures, separate faces, and their front-to-back positions. The woman at front left wears a plain light knee-length dress with short sleeves and flats, and has a chin-length bob. The man at rear right wears a dark business suit, a white dress shirt, and a simple tie. Keep his raised arm extending diagonally to the right and her arm crossing in front of his torso. Preserve which person each visible hand belongs to. Use clean inks and fine hatching on a light background. Remove the orange guide marks.",
+        768,
+        1024
+      ]
+    },
+    {
+      "id": 36,
+      "type": "BasicGuider",
+      "pos": [
+        1350,
+        290
+      ],
+      "size": [
+        300,
+        70
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "title": "P-H3 guidance",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 8
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 37,
+      "type": "ManualSigmas",
+      "pos": [
+        875,
+        440
+      ],
+      "size": [
+        465,
+        60
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "title": "P-H3 eight-step schedule",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ManualSigmas"
+      },
+      "widgets_values": [
+        "1.0, 0.984753, 0.967905, 0.951688, 0.925372, 0.881923, 0.810083, 0.528718, 0.0"
+      ]
+    },
+    {
+      "id": 38,
+      "type": "KSamplerSelect",
+      "pos": [
+        875,
+        545
+      ],
+      "size": [
+        310,
+        60
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "title": "P-H3 sampler",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 39,
+      "type": "RandomNoise",
+      "pos": [
+        875,
+        655
+      ],
+      "size": [
+        310,
+        84
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "title": "P-H3 seed",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        421207,
+        "fixed"
+      ]
+    },
+    {
+      "id": 40,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1710,
+        55
+      ],
+      "size": [
+        350,
+        140
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "title": "P-H3 image edit",
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 10
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 11
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 12
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 13
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 41,
+      "type": "VAEDecode",
+      "pos": [
+        2120,
+        55
+      ],
+      "size": [
+        310,
+        65
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "title": "Decode P-H3 image",
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 15
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 42,
+      "type": "ImageScaleToTotalPixels",
+      "pos": [
+        420,
+        40
+      ],
+      "size": [
+        340,
+        130
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "title": "Fit the P-H3 test resolution",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7,
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScaleToTotalPixels"
+      },
+      "widgets_values": [
+        "lanczos",
+        0.786432,
+        32
+      ]
+    },
+    {
+      "id": 43,
+      "type": "ImageScale",
+      "pos": [
+        2475,
+        60
+      ],
+      "size": [
+        340,
+        145
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "title": "Match canvas dimensions",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 18
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 19,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 20,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            21,
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "bilinear",
+        640,
+        912,
+        "disabled"
+      ]
+    },
+    {
+      "id": 44,
+      "type": "SaveImage",
+      "pos": [
+        2475,
+        300
+      ],
+      "size": [
+        330,
+        405
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "title": "Save image",
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 21
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "ph3-krea2/01-PH3/PH3"
+      ]
+    },
+    {
+      "id": 45,
+      "type": "GetImageSize",
+      "pos": [
+        420,
+        230
+      ],
+      "size": [
+        330,
+        110
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "title": "P-H3 edit dimensions",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 2,
+      "type": "UNETLoader",
+      "pos": [
+        2720,
+        30
+      ],
+      "size": [
+        325,
+        100
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "title": "Krea 2 Turbo FP8",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            37
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "krea2_turbo_fp8_scaled.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "CLIPLoader",
+      "pos": [
+        2720,
+        170
+      ],
+      "size": [
+        325,
+        130
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "title": "Krea 2 text encoder",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_4b_fp8_scaled.safetensors",
+        "krea2",
+        "default"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "VAELoader",
+      "pos": [
+        2720,
+        330
+      ],
+      "size": [
+        325,
+        64
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "title": "Qwen Image VAE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            26,
+            32
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "qwen_image_vae.safetensors"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [
+        3110,
+        170
+      ],
+      "size": [
+        350,
+        200
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "title": "Prompt",
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            24,
+            28
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Two adults in monochrome manga. At front left, a woman with a chin-length bob wears a plain light knee-length dress with short sleeves and flats. At rear right, a man wears a dark business suit, white dress shirt, and simple tie. Preserve the raised arm and which arm overlaps the foreground. Clean ink contours and a plain light background."
+      ]
+    },
+    {
+      "id": 6,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        3528,
+        30
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "title": "Zero conditioning",
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ConditioningZeroOut"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "VAEEncode",
+      "pos": [
+        3528,
+        132
+      ],
+      "size": [
+        280,
+        72
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "title": "Img2img source latent",
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 25
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 14,
+      "type": "KSampler",
+      "pos": [
+        4310,
+        30
+      ],
+      "size": [
+        315,
+        280
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "title": "Denoise 0.50",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 27
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 28
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 29
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 30
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        421207,
+        "fixed",
+        8,
+        1.0,
+        "euler",
+        "simple",
+        0.35
+      ]
+    },
+    {
+      "id": 15,
+      "type": "VAEDecode",
+      "pos": [
+        4685,
+        30
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "title": "Decode",
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 31
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 32
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 25,
+      "type": "ImageScale",
+      "pos": [
+        5000,
+        30
+      ],
+      "size": [
+        340,
+        150
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "title": "Match canvas dimensions",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 33
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 34,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 35,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "bilinear",
+        640,
+        912,
+        "disabled"
+      ]
+    },
+    {
+      "id": 16,
+      "type": "SaveImage",
+      "pos": [
+        5400,
+        30
+      ],
+      "size": [
+        320,
+        410
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "title": "Save image",
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 36
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "recommended/two-figures/CCPImage"
+      ]
+    },
+    {
+      "id": 21,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        3110,
+        30
+      ],
+      "size": [
+        350,
+        86
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 4,
+      "title": "Optional style LoRA (bypassed)",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 37
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "krea2_darkbrush.safetensors",
+        1.0
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      24,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      31,
+      0,
+      32,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      33,
+      0,
+      35,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      34,
+      0,
+      35,
+      1,
+      "VAE"
+    ],
+    [
+      5,
+      45,
+      0,
+      35,
+      2,
+      "INT"
+    ],
+    [
+      6,
+      45,
+      1,
+      35,
+      3,
+      "INT"
+    ],
+    [
+      7,
+      42,
+      0,
+      35,
+      4,
+      "IMAGE"
+    ],
+    [
+      8,
+      32,
+      0,
+      36,
+      0,
+      "MODEL"
+    ],
+    [
+      9,
+      35,
+      0,
+      36,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      39,
+      0,
+      40,
+      0,
+      "NOISE"
+    ],
+    [
+      11,
+      36,
+      0,
+      40,
+      1,
+      "GUIDER"
+    ],
+    [
+      12,
+      38,
+      0,
+      40,
+      2,
+      "SAMPLER"
+    ],
+    [
+      13,
+      37,
+      0,
+      40,
+      3,
+      "SIGMAS"
+    ],
+    [
+      14,
+      35,
+      1,
+      40,
+      4,
+      "LATENT"
+    ],
+    [
+      15,
+      40,
+      0,
+      41,
+      0,
+      "LATENT"
+    ],
+    [
+      16,
+      34,
+      0,
+      41,
+      1,
+      "VAE"
+    ],
+    [
+      17,
+      1,
+      0,
+      42,
+      0,
+      "IMAGE"
+    ],
+    [
+      18,
+      41,
+      0,
+      43,
+      0,
+      "IMAGE"
+    ],
+    [
+      19,
+      24,
+      0,
+      43,
+      1,
+      "INT"
+    ],
+    [
+      20,
+      24,
+      1,
+      43,
+      2,
+      "INT"
+    ],
+    [
+      21,
+      43,
+      0,
+      44,
+      0,
+      "IMAGE"
+    ],
+    [
+      22,
+      42,
+      0,
+      45,
+      0,
+      "IMAGE"
+    ],
+    [
+      23,
+      3,
+      0,
+      5,
+      0,
+      "CLIP"
+    ],
+    [
+      24,
+      5,
+      0,
+      6,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      25,
+      43,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      26,
+      4,
+      0,
+      7,
+      1,
+      "VAE"
+    ],
+    [
+      27,
+      21,
+      0,
+      14,
+      0,
+      "MODEL"
+    ],
+    [
+      28,
+      5,
+      0,
+      14,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      29,
+      6,
+      0,
+      14,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      30,
+      7,
+      0,
+      14,
+      3,
+      "LATENT"
+    ],
+    [
+      31,
+      14,
+      0,
+      15,
+      0,
+      "LATENT"
+    ],
+    [
+      32,
+      4,
+      0,
+      15,
+      1,
+      "VAE"
+    ],
+    [
+      33,
+      15,
+      0,
+      25,
+      0,
+      "IMAGE"
+    ],
+    [
+      34,
+      24,
+      0,
+      25,
+      1,
+      "INT"
+    ],
+    [
+      35,
+      24,
+      1,
+      25,
+      2,
+      "INT"
+    ],
+    [
+      36,
+      25,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      37,
+      2,
+      0,
+      21,
+      0,
+      "MODEL"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

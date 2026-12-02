@@ -1,0 +1,280 @@
+{
+  "39": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAEを読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "124": {
+    "inputs": {
+      "pixels": [
+        "187",
+        0
+      ],
+      "vae": [
+        "39",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAEエンコード",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "133": {
+    "inputs": {
+      "image": "temp_img_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "画像を読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "176": {
+    "inputs": {
+      "conditioning": [
+        "181",
+        0
+      ],
+      "latent": [
+        "124",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "177": {
+    "inputs": {
+      "samples": [
+        "178",
+        0
+      ],
+      "vae": [
+        "39",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAEデコード",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "178": {
+    "inputs": {
+      "seed": 427231865306762,
+      "steps": 10,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "183",
+        0
+      ],
+      "positive": [
+        "179",
+        0
+      ],
+      "negative": [
+        "182",
+        0
+      ],
+      "latent_image": [
+        "124",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "Kサンプラー",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "179": {
+    "inputs": {
+      "guidance": 2.5,
+      "conditioning": [
+        "176",
+        0
+      ]
+    },
+    "class_type": "FluxGuidance",
+    "_meta": {
+      "title": "フラックスガイダンス",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "180": {
+    "inputs": {
+      "filename_prefix": "CCP_ComfyUI_PLUGIN\\CCPImage",
+      "images": [
+        "189",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "画像を保存",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "181": {
+    "inputs": {
+      "text": [
+        "185",
+        0
+      ],
+      "clip": [
+        "184",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "182": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "184",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Negative Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "183": {
+    "inputs": {
+      "unet_name": "flux1-dev-kontext_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "拡散モデルを読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "184": {
+    "inputs": {
+      "clip_name1": "clip_l.safetensors",
+      "clip_name2": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "flux",
+      "device": "default"
+    },
+    "class_type": "DualCLIPLoader",
+    "_meta": {
+      "title": "デュアルCLIPを読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "185": {
+    "inputs": {
+      "value": "###input1###"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "文字列（複数行）",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "186": {
+    "inputs": {
+      "images": [
+        "177",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "画像プレビュー",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "187": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "133",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "画像を総ピクセルにスケール",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "188": {
+    "inputs": {
+      "image": [
+        "133",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "画像サイズ取得",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "189": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "188",
+        0
+      ],
+      "resize_type.height": [
+        "188",
+        1
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "area",
+      "input": [
+        "177",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "画像/マスクのリサイズ",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "4": {
+    "inputs": {
+      "source": [
+        "42",
+        1
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "プレビュー任意",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "11": {
+    "inputs": {
+      "image": "temp_img_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "画像を読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "12": {
+    "inputs": {
+      "image": "temp_subimg_req_yyyyMMddhhmmss.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "画像を読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "30": {
+    "inputs": {
+      "filename_prefix": "CCP_ComfyUI_PLUGIN\\CCPImage",
+      "images": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "画像を保存",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "33": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "40",
+        0
+      ],
+      "resize_type.height": [
+        "40",
+        1
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "nearest-exact",
+      "input": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "画像/マスクのリサイズ",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "34": {
+    "inputs": {
+      "image": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "画像サイズ取得",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.64"
+    }
+  },
+  "36": {
+    "inputs": {
+      "images": [
+        "33",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "画像プレビュー",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.64"
+    }
+  },
+  "37": {
+    "inputs": {
+      "images": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "画像プレビュー",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.64"
+    }
+  },
+  "38": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "34",
+        0
+      ],
+      "resize_type.height": [
+        "34",
+        1
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "nearest-exact",
+      "input": [
+        "44",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "画像/マスクのリサイズ",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "39": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "画像を総ピクセルにスケール",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "40": {
+    "inputs": {
+      "image": [
+        "39",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "画像サイズ取得",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "41": {
+    "inputs": {
+      "value": "###input1###"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "文字列（複数行）",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "42": {
+    "inputs": {
+      "prompt": [
+        "41",
+        0
+      ],
+      "model": "gemini-2.5-flash-image",
+      "seed": 618098506658114,
+      "aspect_ratio": "auto",
+      "response_modalities": "IMAGE+TEXT",
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+      "images": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "GeminiImageNode",
+    "_meta": {
+      "title": "Google Gemini 画像",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.52"
+    }
+  },
+  "43": {
+    "inputs": {
+      "images.image0": [
+        "39",
+        0
+      ],
+      "images.image1": [
+        "33",
+        0
+      ]
+    },
+    "class_type": "BatchImagesNode",
+    "_meta": {
+      "title": "画像をバッチ処理",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "44": {
+    "inputs": {
+      "upscale_model": [
+        "45",
+        0
+      ],
+      "image": [
+        "46",
+        0
+      ]
+    },
+    "class_type": "ImageUpscaleWithModel",
+    "_meta": {
+      "title": "モデルを使用して画像を拡大",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "45": {
+    "inputs": {
+      "model_name": "RealESRGAN_x4plus.safetensors"
+    },
+    "class_type": "UpscaleModelLoader",
+    "_meta": {
+      "title": "拡大モデルを読み込む",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "46": {
+    "inputs": {
+      "image": [
+        "42",
+        0
+      ]
+    },
+    "class_type": "SplitImageWithAlpha",
+    "_meta": {
+      "title": "アルファで画像を分割",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  }
+}

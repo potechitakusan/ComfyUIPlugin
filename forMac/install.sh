@@ -121,7 +121,7 @@ ditto "$SOURCE/ComfyUINanoBananaPlugin.cpm" "$DESTINATION/ComfyUINanoBananaPlugi
 
 echo "設定を上書きしています..."
 cp -f "$SOURCE/ComfyUIPlugin.ini" "$DESTINATION/ComfyUIPlugin.ini"
-for template in "$SOURCE"/template_*.json; do
+for template in "$PROJECT_ROOT"/examples/template/template_*.json "$SOURCE"/template_*.json; do
     [ -f "$template" ] || continue
     cp -f "$template" "$DESTINATION/"
 done
